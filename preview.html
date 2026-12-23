@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verso — anteprima · logo, estensione, funzionamento</title>
+<style>
+:root {
+  --ink: #1A1713;
+  --ink-2: #3B352D;
+  --body: #5E564B;
+  --muted: #857C6F;
+  --paper: #FFFDF8;
+  --bg: #F2EDE3;
+  --panel: #FAF6EE;
+  --line: rgba(26, 23, 19, 0.11);
+  --line-soft: rgba(26, 23, 19, 0.07);
+  --coral: #FF5A36;
+  --coral-dark: #E8481F;
+  --green: #1E7A54;
+  --green-soft: #DDF1E7;
+  --font: "Avenir Next", "Nunito", "Segoe UI", ui-rounded, system-ui, -apple-system, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button, select, input { font-family: inherit; }
+svg.mark { display: block; border-radius: 23.5%; flex: none; }
+.wrap { width: min(1140px, calc(100% - 48px)); margin: 0 auto; }
+
+/* ================================================================ top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0 8px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.top-note { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+/* ================================================================ hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 44px; align-items: center; padding: 44px 0 34px; }
+.eyebrow { margin: 0 0 18px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--coral-dark); }
+.hero h1 { margin: 0; font-size: clamp(48px, 6.4vw, 86px); line-height: 0.97; letter-spacing: -0.04em; font-weight: 700; }
+.hero h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; color: var(--coral-dark); }
+.lead { margin: 24px 0 0; max-width: 500px; font-size: 19px; line-height: 1.5; color: var(--body); }
+.hero-cta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+.btn-coral { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--coral); color: #FFFFFF; font-size: 14.5px; font-weight: 700; text-decoration: none; box-shadow: 0 14px 26px -14px rgba(255, 90, 54, 0.75); transition: background 0.15s ease, transform 0.15s ease; }
+.btn-coral:hover { background: var(--coral-dark); transform: translateY(-1px); }
+.btn-line { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border: 1px solid rgba(26, 23, 19, 0.22); border-radius: 999px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.15s ease; }
+.btn-line:hover { background: rgba(26, 23, 19, 0.05); }
+.hero-facts { display: flex; gap: 30px; flex-wrap: wrap; margin: 36px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.hero-facts li { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.hero-facts b { display: block; margin-bottom: 2px; font-size: 21px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+
+.hero-art { position: relative; min-height: 430px; }
+.hero-art::before { content: ""; position: absolute; left: 6%; right: 2%; top: 10%; bottom: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 170, 140, 0.5), rgba(255, 200, 170, 0)); filter: blur(6px); }
+.art-tile { position: absolute; left: 50%; top: 47%; width: 236px; height: 236px; transform: translate(-50%, -50%) rotate(-6deg); filter: drop-shadow(0 34px 34px rgba(26, 23, 19, 0.28)); }
+.art-tile svg { width: 100%; height: 100%; display: block; }
+.art-pill { --r: 3deg; position: absolute; right: 0; top: 26px; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 15px 0 8px; border-radius: 999px; background: var(--ink); color: #FFF7EA; font-size: 14.5px; font-weight: 600; box-shadow: 0 22px 38px -18px rgba(26, 23, 19, 0.6); transform: rotate(var(--r)); animation: float 5.5s ease-in-out infinite; }
+.art-pill svg { width: 26px; height: 26px; border-radius: 7px; }
+.art-pill em { font-style: normal; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #FF8A6B; }
+.art-card { --r: -2.5deg; position: absolute; left: 0; bottom: 4px; width: 286px; padding: 14px 16px 15px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 32px 60px -26px rgba(26, 23, 19, 0.4), 0 8px 18px rgba(26, 23, 19, 0.06); transform: rotate(var(--r)); animation: float 6.5s ease-in-out -2s infinite; }
+.art-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; font-weight: 700; }
+.art-card-head svg { width: 18px; height: 18px; border-radius: 5px; }
+.art-model { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--muted); }
+.art-card p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-8px) rotate(var(--r, 0deg)); }
+}
+
+/* ================================================================ sections */
+.section { padding-top: 78px; scroll-margin-top: 10px; }
+.sec-intro { display: grid; grid-template-columns: 54px minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 14px 30px; align-items: start; padding-top: 18px; margin-bottom: 32px; border-top: 1px solid var(--line); }
+.idx { padding-top: 9px; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--coral-dark); letter-spacing: 0.04em; }
+.sec-intro h2 { margin: 0; font-size: clamp(30px, 3.5vw, 45px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 700; }
+.sec-intro h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.015em; color: var(--coral-dark); }
+.sec-intro p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--body); }
+.sec-intro p b { color: var(--ink); font-weight: 600; }
+
+/* ================================================================ logo board */
+.logo-board { overflow: hidden; border: 1px solid var(--line); border-radius: 26px; background: var(--paper); box-shadow: 0 26px 54px -40px rgba(26, 23, 19, 0.35); }
+.lb-top { display: grid; grid-template-columns: 1.08fr 0.92fr; border-bottom: 1px solid var(--line); }
+.lb-main { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding: 40px 38px 36px; border-right: 1px solid var(--line); background-image: radial-gradient(rgba(26, 23, 19, 0.08) 1px, transparent 1px); background-size: 19px 19px; }
+.lb-main svg.mark { width: 168px; height: 168px; filter: drop-shadow(0 26px 30px rgba(255, 90, 54, 0.24)); }
+.lb-word { font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 0.88; }
+.lb-tag { margin-top: 6px; font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--coral-dark); }
+.lb-right { display: flex; flex-direction: column; }
+.lb-cell { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px 28px; }
+.lb-right .lb-cell { flex: 1; border-bottom: 1px solid var(--line); }
+.lb-right .lb-cell:last-child { border-bottom: 0; }
+.lb-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); }
+.lb-note { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.lb-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lb-dark { background: #1A1713; color: #FFF7EA; }
+.lb-dark .lb-label { color: rgba(255, 247, 234, 0.55); }
+.lb-dark .lb-note { color: rgba(255, 247, 234, 0.62); }
+.lb-dark-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lb-dark-row svg.mark { border-radius: 23.5%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.mono-svg { color: var(--ink); flex: none; }
+.lb-bottom { display: grid; grid-template-columns: 1.15fr 0.85fr; }
+.lb-bottom .lb-cell { border-right: 1px solid var(--line); }
+.lb-bottom .lb-cell:last-child { border-right: 0; }
+.sizes-row { align-items: flex-end; gap: 22px; }
+.sz { display: flex; flex-direction: column; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.sz svg.mark { border-radius: 23.5%; }
+
+/* ================================================================ popup section */
+.popup-layout { display: grid; grid-template-columns: minmax(0, 408px) minmax(0, 1fr); gap: 54px; align-items: start; }
+.popup-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 30px 22px 34px; border: 1px solid var(--line); border-radius: 28px; background-color: #EDE5D6; background-image: radial-gradient(rgba(26, 23, 19, 0.08) 1px, transparent 1px); background-size: 19px 19px; }
+.pp-switch { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 253, 248, 0.85); }
+.pp-switch button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.pp-switch button.active { background: var(--ink); color: #FFF7EA; }
+.popup-hint { margin: 0; font-size: 12px; color: #6F675C; text-align: center; }
+
+.notes-lead { margin: 0; font-size: 19px; line-height: 1.5; letter-spacing: -0.01em; color: var(--ink-2); }
+.feature-list { display: flex; flex-direction: column; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+.feature-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.52; color: var(--body); }
+.feature-list .fi { padding-top: 3px; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--coral-dark); }
+.feature-list b { color: var(--ink); font-weight: 600; }
+.hand-note { display: flex; gap: 9px; margin: 18px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.hand-note svg { flex: none; margin-top: 2px; }
+
+/* ---- popup mock (same skin as extension/popup.css) ---- */
+.popup-mock { width: 360px; max-width: 100%; overflow: hidden; border: 1px solid rgba(26, 23, 19, 0.10); border-radius: 18px; background: var(--panel); color: var(--ink); font-family: var(--font); font-size: 13.5px; line-height: 1.45; box-shadow: 0 34px 70px -32px rgba(26, 23, 19, 0.5), 0 8px 22px rgba(26, 23, 19, 0.08); }
+.popup-mock button, .popup-mock select, .popup-mock input { font-family: inherit; }
+.pp-mark { display: block; flex: none; border-radius: 23.5%; }
+.pp-word { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.pp-tag { margin-top: 2px; font-family: var(--serif); font-style: italic; font-size: 12px; line-height: 1.2; color: var(--muted); }
+.pp-label { display: block; margin: 0 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.pp-input-wrap { position: relative; flex: 1; min-width: 0; }
+.pp-input { width: 100%; height: 38px; padding: 0 64px 0 12px; border: 1px solid #E3DAC9; border-radius: 10px; background: var(--paper); color: var(--ink); font-family: var(--mono) !important; font-size: 12px; letter-spacing: 0.01em; }
+.pp-input:focus { outline: 2px solid var(--coral); outline-offset: 1px; border-color: transparent; }
+.pp-eye { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; font-size: 11px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; }
+.pp-onb { padding: 18px 18px 16px; }
+.pp-onb-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.pp-onb-title { margin: 0 0 8px; font-size: 23px; font-weight: 700; line-height: 1.14; letter-spacing: -0.025em; }
+.pp-onb-title em { font-family: var(--serif); font-style: italic; font-weight: 400; color: #E8481F; letter-spacing: -0.01em; }
+.pp-onb-sub { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: #6B6357; }
+.pp-primary { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 42px; margin-top: 10px; padding: 0 14px; border: 0; border-radius: 11px; background: var(--coral); color: #FFFFFF; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: background 0.15s ease; }
+.pp-primary:hover { background: #E8481F; }
+.pp-help { margin-top: 16px; padding-top: 12px; border-top: 1px solid #EDE6D9; font-size: 12px; color: #6B6357; }
+.pp-help summary { display: flex; align-items: center; gap: 5px; list-style: none; font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.pp-help summary::-webkit-details-marker { display: none; }
+.pp-help summary::before { content: "+"; font-size: 15px; font-weight: 700; line-height: 1; color: #E8481F; }
+.pp-help[open] summary::before { content: "–"; }
+.pp-help p { margin: 8px 0 0; line-height: 1.5; }
+.pp-help code { font-family: var(--mono); font-size: 11px; }
+.pp-privacy { display: flex; gap: 7px; margin: 16px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+.pp-privacy svg { flex: none; margin-top: 2px; }
+.pp-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; }
+.pp-status { display: inline-flex; align-items: center; gap: 5px; height: 24px; margin-left: auto; padding: 0 9px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.pp-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pp-sec { padding: 13px 16px 14px; border-top: 1px solid #EDE6D9; }
+.pp-sec-tight { padding-top: 11px; padding-bottom: 12px; }
+.pp-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.pp-sec-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.pp-side { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.pp-icon-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: var(--muted); }
+.pp-sel-wrap { position: relative; }
+.pp-select { -webkit-appearance: none; appearance: none; width: 100%; height: 38px; padding: 0 34px 0 12px; border: 1px solid #E3DAC9; border-radius: 11px; background: var(--paper); color: var(--ink); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pp-select:focus-visible { outline: 2px solid var(--coral); outline-offset: 1px; }
+.pp-chev { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
+.pp-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 12px; }
+.pp-row-title { font-size: 13px; font-weight: 600; }
+.pp-row-sub { margin-top: 1px; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.pp-switch-ui { position: relative; flex: none; display: inline-block; width: 38px; height: 22px; }
+.pp-switch-ui input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pp-slider { position: absolute; inset: 0; border-radius: 999px; background: var(--coral); pointer-events: none; }
+.pp-slider::after { content: ""; position: absolute; top: 3px; left: 19px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(26, 23, 19, 0.25); transition: left 0.18s ease; }
+.pp-switch-ui input:not(:checked) + .pp-slider { background: #DED5C5; }
+.pp-switch-ui input:not(:checked) + .pp-slider::after { left: 3px; }
+.pp-fine { margin: 7px 0 0; font-size: 11px; line-height: 1.35; color: var(--muted); }
+.pp-effort-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 12px 0 6px; }
+.pp-field-label { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #5E564B; }
+.pp-effort-hint { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-segmented { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: #EFE8DA; }
+.pp-seg-btn { flex: 1; height: 30px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; font-size: 12px; font-weight: 600; color: #6F6659; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.pp-seg-btn:hover { color: var(--ink); }
+.pp-seg-btn[aria-pressed="true"] { background: var(--ink); color: #FFF7EA; box-shadow: 0 2px 5px rgba(26, 23, 19, 0.18); }
+.pp-shortcut { display: flex; align-items: center; gap: 8px; }
+.pp-keys { display: inline-flex; gap: 3px; }
+.pp-keys kbd { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding: 0 6px; border: 1px solid #E3DAC9; border-bottom-width: 2px; border-radius: 6px; background: var(--paper); font-family: var(--font); font-size: 11.5px; font-weight: 600; }
+.pp-shortcut-desc { margin-left: 2px; font-size: 12.5px; font-weight: 500; }
+.pp-link { margin-left: auto; font-size: 12px; font-weight: 600; color: #E8481F; }
+.pp-key-row { display: flex; gap: 6px; }
+.pp-key-row .pp-input { height: 36px; }
+.pp-small { flex: none; height: 36px; padding: 0 13px; border: 0; border-radius: 10px; background: var(--ink); color: #FFF7EA; font-size: 12px; font-weight: 600; opacity: 0.3; }
+.pp-foot { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px 10px; border-top: 1px solid #EDE6D9; background: #F5EFE4; font-size: 10.5px; color: #9A9082; }
+
+/* ================================================================ demo */
+.demo-shell { overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: var(--paper); box-shadow: 0 32px 64px -42px rgba(26, 23, 19, 0.4); }
+.demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 13px 16px; border-bottom: 1px solid var(--line); background: #F7F2E8; }
+.steps { display: flex; gap: 4px; flex-wrap: wrap; }
+.step-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 7px; border: 0; border-radius: 999px; background: transparent; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.step-btn .n { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: rgba(26, 23, 19, 0.08); font-size: 11px; font-weight: 700; }
+.step-btn:hover { background: rgba(26, 23, 19, 0.05); color: var(--ink); }
+.step-btn.active { background: var(--ink); color: #FFF7EA; }
+.step-btn.active .n { background: var(--coral); color: #FFFFFF; }
+.replay { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; transition: background 0.15s ease; }
+.replay:hover { background: #FFFFFF; }
+.replay svg { flex: none; }
+.demo-body { display: grid; grid-template-columns: minmax(0, 1fr) 286px; }
+.browser { margin: 22px 22px 22px; align-self: start; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #F5EFE4; }
+.browser-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #E9E2D4; }
+.b-dots { display: flex; gap: 5px; }
+.b-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(26, 23, 19, 0.2); }
+.b-url { display: flex; align-items: center; justify-content: center; flex: 0 1 300px; height: 26px; margin: 0 auto; border-radius: 8px; background: rgba(255, 253, 248, 0.75); font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.browser-spacer { width: 37px; flex: none; }
+.demo-stage { position: relative; padding: 26px 26px 44px; background-image: radial-gradient(rgba(26, 23, 19, 0.075) 1px, transparent 1px); background-size: 18px 18px; transition: padding-bottom 0.28s ease; }
+.demo-stage.has-card { padding-bottom: 250px; }
+.post-card { position: relative; max-width: 560px; padding: 16px 18px 12px; border: 1px solid rgba(26, 23, 19, 0.10); border-radius: 18px; background: #FFFFFF; box-shadow: 0 10px 26px -18px rgba(26, 23, 19, 0.25); }
+.post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #FFF7EA; font-size: 13px; font-weight: 700; flex: none; }
+.post-user { display: flex; flex-direction: column; line-height: 1.25; }
+.post-user b { font-size: 14px; }
+.post-user span { font-size: 12px; color: var(--muted); }
+.post-chip { margin-left: auto; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
+.composer-text { min-height: 118px; font-size: 16.5px; line-height: 1.52; white-space: pre-wrap; overflow-wrap: anywhere; }
+.composer-text .sel { border-radius: 4px; background: rgba(255, 90, 54, 0.24); box-shadow: 0 0 0 2px rgba(255, 90, 54, 0.24); }
+.post-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #F0EBE1; }
+.char-count { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.post-publish { display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: #FFF7EA; font-size: 12.5px; font-weight: 700; }
+
+.demo-pill { position: absolute; left: 0; top: 0; z-index: 4; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px 0 7px; border-radius: 999px; background: #1A1713; color: #FFF7EA; font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 12px 26px -10px rgba(26, 23, 19, 0.5); animation: ppop 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.demo-pill svg { width: 24px; height: 24px; border-radius: 7px; }
+.demo-pill em { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #FF8A6B; }
+
+.demo-card { position: absolute; left: 0; top: 0; z-index: 5; width: 368px; max-width: calc(100% - 32px); overflow: hidden; border: 1px solid rgba(26, 23, 19, 0.10); border-radius: 18px; background: var(--paper); box-shadow: 0 26px 60px -20px rgba(26, 23, 19, 0.42), 0 6px 18px rgba(26, 23, 19, 0.08); animation: crise 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.dc-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 14px; }
+.dc-brand { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.dc-brand svg { width: 22px; height: 22px; border-radius: 6px; }
+.dc-lang { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border: 1px solid #E8E0D2; border-radius: 999px; background: #F7F2E8; font-size: 12px; font-weight: 600; color: var(--ink); }
+.dc-lang b { font-weight: 700; color: #FF5A36; }
+.dc-close { display: grid; place-items: center; width: 26px; height: 26px; margin-left: auto; color: var(--muted); }
+.dc-body { padding: 2px 16px 14px; }
+.dc-result { max-height: 232px; overflow: auto; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dc-result.streaming::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: #FF5A36; animation: blink 1s steps(2) infinite; }
+.dc-skeleton { display: grid; gap: 8px; padding: 4px 0 3px; }
+.dc-skeleton i { display: block; height: 11px; border-radius: 6px; background: linear-gradient(90deg, #EFE8DB 0%, #FAF5EC 45%, #EFE8DB 100%); background-size: 220% 100%; animation: shimmer 1.2s linear infinite; }
+.dc-skeleton i:nth-child(1) { width: 92%; }
+.dc-skeleton i:nth-child(2) { width: 74%; }
+.dc-skeleton i:nth-child(3) { width: 46%; }
+.dc-applied { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 14px; font-weight: 600; color: #1E7A54; }
+.dc-check { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #DDF1E7; font-size: 11px; font-weight: 700; }
+.dc-foot { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px 12px 16px; border-top: 1px solid #EFE9DD; }
+.dc-meta { flex: 1; min-width: 0; font-size: 11px; color: #8B8173; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-actions { display: flex; gap: 6px; flex: none; }
+.dc-btn { height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.15s ease; }
+.dc-btn.primary { background: #FF5A36; color: #FFFFFF; }
+.dc-btn.primary:hover { background: #F04A27; }
+.dc-btn.ghost { border-color: #E3DBCB; background: #FFFDF8; color: #1A1713; }
+.dc-btn.ghost:hover { background: #F7F2E8; }
+
+.demo-side { padding: 26px 24px 28px; border-left: 1px solid var(--line); background: #FBF8F2; }
+.side-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--coral-dark); }
+.demo-side h3 { margin: 8px 0 9px; font-size: 25px; line-height: 1.1; letter-spacing: -0.025em; }
+.demo-side p { margin: 0; font-size: 14px; line-height: 1.58; color: var(--body); }
+.side-rule { height: 1px; margin: 20px 0; background: var(--line); }
+.side-label { margin: 0 0 12px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.flow-rows { display: flex; flex-direction: column; gap: 13px; }
+.flow-row { display: flex; flex-direction: column; gap: 2px; }
+.flow-row b { font-size: 12px; font-weight: 700; }
+.flow-row span { font-size: 12.5px; line-height: 1.48; color: var(--muted); }
+.kbd-inline { display: inline-block; padding: 0 5px; border: 1px solid #E3DAC9; border-bottom-width: 2px; border-radius: 5px; background: var(--paper); font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+@keyframes ppop {
+  from { opacity: 0; transform: translateY(4px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes crise {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* ================================================================ details */
+.details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.detail-card { padding: 26px 26px 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); }
+.detail-card h3 { margin: 0 0 6px; font-size: 19px; letter-spacing: -0.015em; }
+.detail-card .dc-sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.check-list, .idea-list { display: flex; flex-direction: column; gap: 11px; margin: 0; padding: 0; list-style: none; }
+.check-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 9px; font-size: 14px; line-height: 1.5; color: var(--body); }
+.check-list li::before { content: "✓"; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 10px; font-weight: 700; }
+.check-list b { color: var(--ink); font-weight: 600; }
+.idea-list { counter-reset: idea; }
+.idea-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; font-size: 14px; line-height: 1.5; color: var(--body); counter-increment: idea; }
+.idea-list li::before { content: counter(idea, decimal-leading-zero); padding-top: 2px; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--coral-dark); }
+.idea-list b { color: var(--ink); font-weight: 600; }
+
+.palette { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 22px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.swatch { display: flex; flex-direction: column; gap: 9px; padding: 14px 16px 13px; border-right: 1px solid var(--line); }
+.swatch:last-child { border-right: 0; }
+.chip { height: 42px; border: 1px solid rgba(26, 23, 19, 0.08); border-radius: 10px; }
+.swatch b { font-size: 12.5px; }
+.swatch span { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+
+.install { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: #1A1713; color: #FFF7EA; font-size: 13px; line-height: 1.55; }
+.install b { font-weight: 700; }
+.install code { padding: 3px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); font-family: var(--mono); font-size: 12px; }
+.install span.dot { color: rgba(255, 247, 234, 0.35); }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 68px; padding: 26px 0 44px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.foot-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+
+/* ================================================================ responsive */
+@media (max-width: 1020px) {
+  .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 30px; }
+  .hero-art { min-height: 400px; max-width: 460px; width: 100%; margin: 0 auto; }
+  .sec-intro { grid-template-columns: 40px minmax(0, 1fr); }
+  .sec-intro p { grid-column: 2; margin-top: 0; }
+  .popup-layout { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .popup-stage { max-width: 460px; width: 100%; margin: 0 auto; }
+  .demo-body { grid-template-columns: 1fr; }
+  .demo-side { border-top: 1px solid var(--line); border-left: 0; }
+  .flow-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+}
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 32px); }
+  .top-note { display: none; }
+  .hero { padding-bottom: 16px; }
+  .hero-facts { gap: 18px 26px; }
+  .lb-top, .lb-bottom { grid-template-columns: 1fr; }
+  .lb-main { border-right: 0; border-bottom: 1px solid var(--line); padding: 30px 24px 28px; }
+  .lb-main svg.mark { width: 132px; height: 132px; }
+  .lb-word { font-size: 46px; }
+  .lb-right .lb-cell { padding: 20px 24px; }
+  .lb-bottom .lb-cell { border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 24px; }
+  .lb-bottom .lb-cell:last-child { border-bottom: 0; }
+  .details-grid { grid-template-columns: 1fr; }
+  .palette { grid-template-columns: repeat(2, 1fr); }
+  .swatch { border-bottom: 1px solid var(--line); }
+  .swatch:nth-child(2n) { border-right: 0; }
+  .swatch:last-child { border-bottom: 0; }
+  .browser { margin: 12px; }
+  .browser-spacer { display: none; }
+  .demo-stage { padding: 18px 14px 40px; }
+  .demo-stage.has-card { padding-bottom: 240px; }
+  .composer-text { font-size: 15.5px; min-height: 140px; }
+  .post-chip { display: none; }
+  .step-btn { padding-right: 10px; }
+  .flow-rows { grid-template-columns: 1fr; }
+  .demo-side { padding: 22px 20px 24px; }
+  .popup-stage { padding: 22px 14px 26px; }
+  .art-pill { right: 4px; top: 8px; }
+  .art-card { width: 250px; left: 0; }
+  .art-tile { width: 196px; height: 196px; }
+  .hero-art { min-height: 372px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 128 128">
+      <rect width="128" height="128" rx="30" fill="#FF5A36"/>
+      <path d="M43 80 L43 101 Q43 107 48 104 L67 86 Z" fill="#FFF7EA"/>
+      <rect x="22" y="24" width="84" height="62" rx="18" fill="#FFF7EA"/>
+      <path d="M44 45 L64 70 L84 45" fill="none" stroke="#FF5A36" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="mark-mono" viewBox="0 0 128 128">
+      <rect x="27" y="29" width="74" height="52" rx="16" fill="none" stroke="currentColor" stroke-width="9"/>
+      <path d="M44 80 L44 103 Q44 108 49 105 L67 84" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M47 45 L64 67 L81 45" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <header class="top">
+    <span class="brand"><svg class="mark" width="30" height="30" aria-hidden="true"><use href="#mark"/></svg>verso</span>
+    <span class="top-note">Anteprima · logo, estensione, funzionamento</span>
+  </header>
+
+  <!-- ============================================================ HERO -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Estensione per Brave / Chromium · v0.1</p>
+      <h1>Dagli un <em>altro verso</em>.</h1>
+      <p class="lead">Selezioni un testo, tocchi «Traduci» e lo ritrovi tradotto nella lingua che vuoi — al posto giusto, senza copiare e incollare.</p>
+      <div class="hero-cta">
+        <a class="btn-coral" href="#demo">Guarda come funziona <span aria-hidden="true">↓</span></a>
+        <a class="btn-line" href="#identita">Nome e logo</a>
+      </div>
+      <ul class="hero-facts">
+        <li><b>21</b>modelli OpenCode Go</li>
+        <li><b>25</b>lingue · default inglese</li>
+        <li><b>⌥ ⇧ T</b>traduci al volo</li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-tile"><svg viewBox="0 0 128 128"><use href="#mark"/></svg></div>
+      <div class="art-pill"><svg class="mark" width="26" height="26"><use href="#mark"/></svg>Traduci <em>→ EN</em></div>
+      <div class="art-card">
+        <div class="art-card-head"><svg class="mark" width="18" height="18"><use href="#mark"/></svg>verso <span class="art-model">DeepSeek V4.1 Flash · Veloce</span></div>
+        <p>I finally found a way to write in English without copying and pasting a thousand times. The secret? Select it, hit a key, and it’s already translated.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 01 NOME & LOGO -->
+  <section class="section" id="identita">
+    <div class="sec-intro">
+      <span class="idx">01</span>
+      <h2>Il nome e il segno:<br><em>una V dentro una nuvoletta.</em></h2>
+      <p><b>Verso</b> sono cinque lettere che suonano bene in italiano e in inglese: è la direzione in cui va una traduzione, ma anche il «verso» di una frase. Il simbolo tiene tutto in due forme: una nuvoletta di discorso e una V, cioè parola più Verso. Il motto fa il resto: <b>«Dagli un altro verso.»</b></p>
+    </div>
+
+    <div class="logo-board">
+      <div class="lb-top">
+        <div class="lb-main">
+          <svg class="mark" width="168" height="168" aria-hidden="true"><use href="#mark"/></svg>
+          <div>
+            <div class="lb-word">verso</div>
+            <div class="lb-tag">Dagli un altro verso.</div>
+          </div>
+        </div>
+        <div class="lb-right">
+          <div class="lb-cell lb-dark">
+            <span class="lb-label">In barra strumenti</span>
+            <div class="lb-dark-row">
+              <svg class="mark" width="44" height="44" aria-hidden="true"><use href="#mark"/></svg>
+              <svg class="mark" width="24" height="24" aria-hidden="true"><use href="#mark"/></svg>
+              <svg class="mark" width="16" height="16" aria-hidden="true"><use href="#mark"/></svg>
+              <span class="lb-note">Anche a 16 px restano leggibili la cornice chiara e la V.</span>
+            </div>
+          </div>
+          <div class="lb-cell">
+            <span class="lb-label">Versione monocromatica</span>
+            <div class="lb-row">
+              <svg class="mono-svg" width="46" height="46" viewBox="0 0 128 128" aria-hidden="true"><use href="#mark-mono"/></svg>
+              <svg class="mono-svg" width="26" height="26" viewBox="0 0 128 128" aria-hidden="true"><use href="#mark-mono"/></svg>
+              <span class="lb-note">Per stampa, fatture o superfici dove il corallo non si può usare.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="lb-bottom">
+        <div class="lb-cell">
+          <span class="lb-label">Misure</span>
+          <div class="lb-row sizes-row">
+            <span class="sz"><svg class="mark" width="64" height="64" aria-hidden="true"><use href="#mark"/></svg>64</span>
+            <span class="sz"><svg class="mark" width="48" height="48" aria-hidden="true"><use href="#mark"/></svg>48</span>
+            <span class="sz"><svg class="mark" width="32" height="32" aria-hidden="true"><use href="#mark"/></svg>32</span>
+            <span class="sz"><svg class="mark" width="24" height="24" aria-hidden="true"><use href="#mark"/></svg>24</span>
+            <span class="sz"><svg class="mark" width="16" height="16" aria-hidden="true"><use href="#mark"/></svg>16</span>
+          </div>
+        </div>
+        <div class="lb-cell">
+          <span class="lb-label">Costruzione</span>
+          <p class="lb-note" style="margin:0">Tela 128 × 128, angoli 30. Nuvoletta 84 × 62 centrata in alto, coda a sinistra; la V è un tratto corallo di 12 px con punte arrotondate. Due colori soli: Corallo <b>#FF5A36</b> e Crema <b>#FFF7EA</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 02 POPUP -->
+  <section class="section" id="popup">
+    <div class="sec-intro">
+      <span class="idx">02</span>
+      <h2>L’estensione:<br><em>tutto in 360 pixel.</em></h2>
+      <p>Il pannello che si apre dall’icona di Verso. Stessi colori, stessi raggi, stessa carta del logo: lingua, pillola, modello, impegno, scorciatoia e chiave. Nel mock qui sotto i controlli funzionano davvero: cambia modello e guarda cambiare l’impegno.</p>
+    </div>
+
+    <div class="popup-layout">
+      <div class="popup-stage">
+        <div class="pp-switch" role="tablist" aria-label="Stato del pannello">
+          <button type="button" data-ppview="onb" class="active">Primo avvio</button>
+          <button type="button" data-ppview="set">Impostazioni</button>
+        </div>
+
+        <div class="popup-mock" aria-label="Mock del popup di Verso">
+          <!-- onboarding -->
+          <div class="pp-onb" id="pp-onb">
+            <header class="pp-onb-head">
+              <svg class="pp-mark" width="36" height="36" aria-hidden="true"><use href="#mark"/></svg>
+              <div><div class="pp-word">verso</div><div class="pp-tag">Dagli un altro verso.</div></div>
+            </header>
+            <h3 class="pp-onb-title">Traduci dove scrivi.<br><em>Senza copiare e incollare.</em></h3>
+            <p class="pp-onb-sub">Incolla la chiave di OpenCode Go: selezioni un testo, premi la pillola e lo ritrovi tradotto al suo posto.</p>
+            <label class="pp-label" for="pp-key-onb">Chiave API · OpenCode Go</label>
+            <div class="pp-input-wrap">
+              <input class="pp-input" id="pp-key-onb" type="password" value="sk-go-demo-demo-demo-demo-demo" autocomplete="off" spellcheck="false">
+              <span class="pp-eye">Mostra</span>
+            </div>
+            <button class="pp-primary" id="pp-start" type="button">Inizia a tradurre <span aria-hidden="true">→</span></button>
+            <details class="pp-help">
+              <summary>Dove trovo la chiave?</summary>
+              <p>È già sul tuo Mac, in <code>~/.local/share/opencode/auth.json</code>. Nel popup vero trovi il comando pronto con il pulsante «Copia».</p>
+            </details>
+            <p class="pp-privacy">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.2" y="5.2" width="7.6" height="5.3" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 5.2V4a2 2 0 0 1 4 0v1.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+              <span>La chiave resta solo in questo browser. Il testo selezionato va a OpenCode Go soltanto quando premi Traduci.</span>
+            </p>
+          </div>
+
+          <!-- settings -->
+          <div id="pp-set" hidden>
+            <header class="pp-head">
+              <svg class="pp-mark" width="32" height="32" aria-hidden="true"><use href="#mark"/></svg>
+              <div><div class="pp-word">verso</div><div class="pp-tag">Dagli un altro verso.</div></div>
+              <span class="pp-status"><i></i>Collegato</span>
+            </header>
+            <div class="pp-sec">
+              <div class="pp-sec-head"><span class="pp-sec-title">Lingua di destinazione</span></div>
+              <div class="pp-sel-wrap">
+                <select id="pp-lang" class="pp-select" aria-label="Lingua di destinazione"></select>
+                <svg class="pp-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 L6 7.75 L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="pp-toggle-row">
+                <div>
+                  <div class="pp-row-title">Pillola accanto alla selezione</div>
+                  <div class="pp-row-sub">Dopo aver selezionato un testo, tocca «Traduci».</div>
+                </div>
+                <label class="pp-switch-ui"><input type="checkbox" checked aria-label="Mostra la pillola accanto alla selezione"><span class="pp-slider"></span></label>
+              </div>
+            </div>
+            <div class="pp-sec">
+              <div class="pp-sec-head">
+                <span class="pp-sec-title">Modello</span>
+                <span class="pp-side"><span id="pp-model-count">21 modelli</span>
+                  <span class="pp-icon-btn" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M13.2 8a5.2 5.2 0 1 1-1.52-3.68M13.2 2.6v2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </span>
+              </div>
+              <div class="pp-sel-wrap">
+                <select id="pp-model" class="pp-select" aria-label="Modello"></select>
+                <svg class="pp-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 L6 7.75 L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <p class="pp-fine" id="pp-catalog-msg"></p>
+              <div id="pp-effort-wrap">
+                <div class="pp-effort-head"><span class="pp-field-label">Impegno</span><span class="pp-effort-hint" id="pp-effort-hint"></span></div>
+                <div class="pp-segmented" id="pp-effort" role="group" aria-label="Impegno di ragionamento"></div>
+              </div>
+            </div>
+            <div class="pp-sec pp-sec-tight">
+              <div class="pp-sec-head"><span class="pp-sec-title">Scorciatoia</span></div>
+              <div class="pp-shortcut">
+                <span class="pp-keys"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>T</kbd></span>
+                <span class="pp-shortcut-desc">Traduci la selezione</span>
+                <span class="pp-link">Modifica</span>
+              </div>
+            </div>
+            <div class="pp-sec pp-sec-tight">
+              <div class="pp-sec-head"><span class="pp-sec-title">Chiave API · OpenCode Go</span></div>
+              <div class="pp-key-row">
+                <div class="pp-input-wrap">
+                  <input class="pp-input" type="password" value="sk-go-demo-demo-demo-demo-demo" readonly aria-label="Chiave API">
+                  <span class="pp-eye">Mostra</span>
+                </div>
+                <button class="pp-small" type="button" disabled>Salva</button>
+              </div>
+              <p class="pp-fine">Resta solo in questo browser.</p>
+            </div>
+            <footer class="pp-foot"><span>Verso 0.1.0</span><span>OpenCode Go · chat-completions</span></footer>
+          </div>
+        </div>
+
+        <p class="popup-hint">Mock interattivo del pannello reale.</p>
+      </div>
+
+      <div class="popup-notes">
+        <p class="notes-lead">Il pannello che apri dall’icona di Verso. Tutto quello che serve, nell’ordine in cui lo cerchi.</p>
+        <ul class="feature-list">
+          <li><span class="fi">01</span><div><b>Lingua di destinazione.</b> Inglese di default, 25 lingue fra cui scegliere. Si può cambiare anche al volo dal chip in alto nella card di traduzione.</div></li>
+          <li><span class="fi">02</span><div><b>Modello e impegno.</b> I 21 modelli chat-completions di OpenCode Go, con l’effort che ciascuno espone: DeepSeek V4.1 Flash va da Veloce a Massimo, Kimi K3 ha solo Massimo, MiMo non ne ha e la riga sparisce.</div></li>
+          <li><span class="fi">03</span><div><b>La pillola si può spegnere.</b> Se dà fastidio mentre leggi, disattivala: restano la scorciatoia <span class="kbd-inline">⌥ ⇧ T</span> e il menu contestuale.</div></li>
+          <li><span class="fi">04</span><div><b>Chiave locale, niente intermediari.</b> La chiave di OpenCode Go sta in <code>chrome.storage.local</code> e il content script non la vede mai: parla solo con il service worker.</div></li>
+        </ul>
+        <p class="hand-note">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7a5 5 0 1 0 1.7-3.8M2 2v3h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Prova il mock qui a fianco: cambia modello, scegli un altro impegno, passa da «Primo avvio» a «Impostazioni».</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 03 DEMO -->
+  <section class="section" id="demo">
+    <div class="sec-intro">
+      <span class="idx">03</span>
+      <h2>Come funziona:<br><em>quattro mosse, zero copia-incolla.</em></h2>
+      <p>Esempio su un post di X. Selezioni l’italiano nel composer, la pillola si affaccia sotto la selezione, la traduzione arriva in streaming e «Sostituisci» scrive l’inglese al posto dell’originale. Clicca i passi o lascia scorrere <b>«Rigioca»</b>.</p>
+    </div>
+
+    <div class="demo-shell">
+      <div class="demo-bar">
+        <div class="steps" role="tablist" aria-label="Passi della traduzione">
+          <button class="step-btn" type="button" data-step="1"><span class="n">1</span>Seleziona</button>
+          <button class="step-btn" type="button" data-step="2"><span class="n">2</span>La pillola</button>
+          <button class="step-btn" type="button" data-step="3"><span class="n">3</span>La traduzione</button>
+          <button class="step-btn" type="button" data-step="4"><span class="n">4</span>Sostituito</button>
+        </div>
+        <button class="replay" type="button" id="replay">
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.2 L10 6 L2.5 9.8 Z" fill="currentColor"/></svg>
+          Rigioca
+        </button>
+      </div>
+
+      <div class="demo-body">
+        <div class="browser">
+          <div class="browser-bar" aria-hidden="true">
+            <span class="b-dots"><i></i><i></i><i></i></span>
+            <span class="b-url">x.com/compose/post</span>
+            <span class="browser-spacer"></span>
+          </div>
+
+          <div class="demo-stage" id="demo-stage">
+            <div class="post-card" id="post-card">
+              <div class="post-head">
+                <span class="avatar" aria-hidden="true">tu</span>
+                <span class="post-user"><b>Tu</b><span>@tu · adesso</span></span>
+                <span class="post-chip">Simulazione composer</span>
+              </div>
+              <div class="composer-text" id="composer-text"></div>
+              <div class="post-foot">
+                <span class="char-count" id="char-count">0 / 280</span>
+                <span class="post-publish" aria-hidden="true">Pubblica</span>
+              </div>
+            </div>
+
+            <div class="demo-pill" id="demo-pill" hidden>
+              <svg class="mark" width="24" height="24" aria-hidden="true"><use href="#mark"/></svg>
+              Traduci <em>→ EN</em>
+            </div>
+
+            <div class="demo-card" id="demo-card" role="dialog" aria-label="Card di traduzione (simulazione)" hidden>
+              <div class="dc-head">
+                <span class="dc-brand"><svg class="mark" width="22" height="22" aria-hidden="true"><use href="#mark"/></svg>verso</span>
+                <span class="dc-lang"><b>→</b> English <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="dc-close" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              </div>
+              <div class="dc-body">
+                <div class="dc-skeleton" id="dc-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="dc-result" id="dc-result" dir="auto" aria-live="polite" hidden></div>
+                <div class="dc-applied" id="dc-applied" hidden><span class="dc-check">✓</span>Testo sostituito</div>
+              </div>
+              <div class="dc-foot">
+                <div class="dc-meta" id="dc-meta">Sto traducendo…</div>
+                <div class="dc-actions" id="dc-actions" hidden>
+                  <button class="dc-btn ghost" type="button" id="dc-copy">Copia</button>
+                  <button class="dc-btn primary" type="button" id="dc-replace">Sostituisci</button>
+                  <button class="dc-btn ghost" type="button" id="dc-undo" hidden>Annulla</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="demo-side">
+          <span class="side-eyebrow">Passo <span id="step-num">2</span> di 4</span>
+          <h3 id="step-title">La pillola</h3>
+          <p id="step-desc">Accanto alla selezione compare «Traduci → EN». Un clic — o <span class="kbd-inline">⌥ ⇧ T</span> — apre la card; la lingua si cambia al volo dal chip in alto.</p>
+          <div class="side-rule"></div>
+          <p class="side-label">Cosa cambia sull’editor</p>
+          <div class="flow-rows">
+            <div class="flow-row"><b>Nel composer di X</b><span>Il campo è contenteditable: «Sostituisci» riscrive il post al volo e «Annulla» riporta l’italiano.</span></div>
+            <div class="flow-row"><b>Su un articolo o una pagina</b><span>Il testo non si tocca: la card mostra solo «Copia» come azione primaria.</span></div>
+            <div class="flow-row"><b>Su un input o una textarea</b><span>Verso salva gli offset della selezione e riscrive esattamente quella porzione.</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 04 DETTAGLI -->
+  <section class="section" id="dettagli">
+    <div class="sec-intro">
+      <span class="idx">04</span>
+      <h2>Dentro la v1,<br><em>e dove può arrivare.</em></h2>
+      <p>Quello che è già nell’estensione — provata contro l’API reale di OpenCode Go — e le idee che aggiungerei dopo, in ordine di utilità.</p>
+    </div>
+
+    <div class="details-grid">
+      <div class="detail-card">
+        <h3>Dentro la v1</h3>
+        <p class="dc-sub">Tutto quello che c’è adesso, senza configurazione extra.</p>
+        <ul class="check-list">
+          <li><span><b>Tre modi per partire</b> — pillola sulla selezione, scorciatoia ⌥⇧T, voce «Traduci con Verso» nel menu contestuale.</span></li>
+          <li><span><b>Card con streaming</b> — skeleton, testo che arriva, poi «Sostituisci», «Copia», «Annulla». Esc o clic fuori chiudono.</span></li>
+          <li><span><b>Sostituzione sul posto</b> — input, textarea ed editor contenteditable, con ripristino dell’originale.</span></li>
+          <li><span><b>21 modelli chat-completions</b> — catalogo live di OpenCode Go; l’impegno segue il modello.</span></li>
+          <li><span><b>25 lingue</b> — inglese di default, cambiabile anche dalla card prima e dopo la traduzione.</span></li>
+          <li><span><b>Solo locale</b> — chiave in <code>chrome.storage.local</code>, richieste dirette a OpenCode Go, niente analytics.</span></li>
+        </ul>
+      </div>
+      <div class="detail-card">
+        <h3>Idee per il prossimo giro</h3>
+        <p class="dc-sub">Cose che consiglio, in ordine di quanto mi sembrano utili.</p>
+        <ol class="idea-list">
+          <li><span><b>Traduci in…</b> — una seconda scorciatoia e voci nel menu contestuale per saltare direttamente a una lingua (es. spagnolo), senza aprire la card.</span></li>
+          <li><span><b>Cronologia locale</b> — le ultime 30 traduzioni (originale + risultato) nel popup, per recuperare un testo sovrascritto per sbaglio.</span></li>
+          <li><span><b>Preset di tono</b> — «social», «formale», «letterale»; per X anche l’adattamento del post entro i 280 caratteri.</span></li>
+          <li><span><b>Scorciatoia per copiare</b> — con la card aperta, un tasto copia la traduzione senza toccare il mouse.</span></li>
+          <li><span><b>Pacchetto Chrome Web Store</b> — pagina privacy e screenshot: l’estensione è già in struttura MV3 pulita, manca solo la pubblicazione (o resta personale, caricata da cartella).</span></li>
+          <li><span><b>Editor ostili</b> — siti che bloccano l’input sintetico: riconoscere il caso e ripiegare su «Copia» con un messaggio chiaro.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="palette" aria-label="Palette di Verso">
+      <div class="swatch"><span class="chip" style="background:#1A1713"></span><b>Inchiostro</b><span>#1A1713</span></div>
+      <div class="swatch"><span class="chip" style="background:#FFFDF8"></span><b>Carta</b><span>#FFFDF8</span></div>
+      <div class="swatch"><span class="chip" style="background:#FF5A36"></span><b>Corallo</b><span>#FF5A36</span></div>
+      <div class="swatch"><span class="chip" style="background:#FAF6EE"></span><b>Panna</b><span>#FAF6EE</span></div>
+      <div class="swatch"><span class="chip" style="background:#1E7A54"></span><b>Salvia</b><span>#1E7A54</span></div>
+    </div>
+
+    <div class="install">
+      <b>Per provarla in Brave:</b> <code>brave://extensions</code> <span class="dot">·</span> attiva «Modalità sviluppatore» <span class="dot">·</span> «Carica estensione non pacchettizzata» → <code>~/Developer/verso/extension</code>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span class="foot-brand"><svg class="mark" width="22" height="22" aria-hidden="true"><use href="#mark"/></svg>verso</span>
+    <span>Anteprima statica · nessuna chiamata di rete · i dati del mock sono di esempio</span>
+    <a href="#top" style="color:inherit;text-decoration:none;font-weight:600">Torna su ↑</a>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ================================================================ popup mock */
+  var LANGS = [
+    { code: 'en', it: 'Inglese', native: 'English' },
+    { code: 'it', it: 'Italiano', native: 'Italiano' },
+    { code: 'es', it: 'Spagnolo', native: 'Español' },
+    { code: 'fr', it: 'Francese', native: 'Français' },
+    { code: 'de', it: 'Tedesco', native: 'Deutsch' },
+    { code: 'pt', it: 'Portoghese', native: 'Português' },
+    { code: 'nl', it: 'Olandese', native: 'Nederlands' },
+    { code: 'ja', it: 'Giapponese', native: '日本語' },
+    { code: 'ko', it: 'Coreano', native: '한국어' },
+    { code: 'zh', it: 'Cinese semplificato', native: '中文（简体）' },
+    { code: 'ar', it: 'Arabo', native: 'العربية' },
+    { code: 'ru', it: 'Russo', native: 'Русский' },
+    { code: 'tr', it: 'Turco', native: 'Türkçe' },
+    { code: 'pl', it: 'Polacco', native: 'Polski' },
+    { code: 'sv', it: 'Svedese', native: 'Svenska' },
+    { code: 'da', it: 'Danese', native: 'Dansk' },
+    { code: 'no', it: 'Norvegese', native: 'Norsk' },
+    { code: 'fi', it: 'Finlandese', native: 'Suomi' },
+    { code: 'el', it: 'Greco', native: 'Ελληνικά' },
+    { code: 'he', it: 'Ebraico', native: 'עברית' },
+    { code: 'hi', it: 'Hindi', native: 'हिन्दी' },
+    { code: 'id', it: 'Indonesiano', native: 'Bahasa Indonesia' },
+    { code: 'cs', it: 'Ceco', native: 'Čeština' },
+    { code: 'ro', it: 'Rumeno', native: 'Română' },
+    { code: 'uk', it: 'Ucraino', native: 'Українська' }
+  ];
+
+  var MODELS = [
+    { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash 1214', efforts: ['low', 'high', 'max'] },
+    { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', efforts: ['high', 'max'] },
+    { id: 'glm-5.3', name: 'GLM-5.3', efforts: ['low', 'high', 'max'] },
+    { id: 'glm-5.3-flash', name: 'GLM-5.3-Flash', efforts: ['low', 'high', 'max'] },
+    { id: 'kimi-k3', name: 'Kimi K3', efforts: ['max'] },
+    { id: 'mimo-v2.6-flash', name: 'MiMo-V2.6-Flash', efforts: [] },
+    { id: 'mimo-v2.6-pro', name: 'MiMo-V2.6-Pro', efforts: [] },
+    { id: 'minimax-m3.1-flash', name: 'MiniMax M3.1 Flash', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+    { id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', efforts: ['low', 'high', 'max'] },
+    { id: 'iceman-contributor-free', name: 'Iceman Contributor Free', efforts: [] },
+    { id: 'hy4', name: 'Hy4', efforts: ['none', 'high'] },
+    { id: 'longcat-2.5', name: 'LongCat-2.5', efforts: [] },
+    { id: 'step-5', name: 'Step 5', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+    { id: 'hy4-flash', name: 'Hy4 flash', efforts: ['none', 'high'] },
+    { id: 'beam-contributor', name: 'Beam Contributor', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+    { id: 'glm-5.4', name: 'GLM-5.4', efforts: ['low', 'high', 'max'] },
+    { id: 'minimax-m4', name: 'MiniMax M4', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+    { id: 'deepseek-v4.1-flash-fast', name: 'DeepSeek V4.1 Flash 1214 Fast', efforts: ['low', 'high', 'max'] },
+    { id: 'glm-5.3-fast', name: 'GLM-5.3 Fast', efforts: ['low', 'high', 'max'] },
+    { id: 'kimi-k3.1-pro-fast', name: 'Kimi K3.1 Pro Fast', efforts: ['low', 'high', 'max'] },
+    { id: 'kimi-k3.2-flash', name: 'Kimi K3.2 Flash', efforts: ['low', 'high', 'max'] }
+  ];
+
+  var EFFORT_LABELS = { none: 'Off', minimal: 'Minimo', low: 'Veloce', medium: 'Equilibrato', high: 'Preciso', xhigh: 'Molto', max: 'Massimo' };
+  var EFFORT_HINTS = {
+    none: 'Nessun ragionamento: risposta immediata.',
+    minimal: 'Quasi nessun ragionamento.',
+    low: 'Risposta rapida, ideale per frasi brevi.',
+    medium: 'Equilibrato tra velocità e cura.',
+    high: 'Più curato, per testi lunghi o delicati.',
+    xhigh: 'Ragionamento approfondito.',
+    max: 'Massima qualità, un po’ più lento.'
+  };
+
+  var ppLang = $('pp-lang');
+  var ppModel = $('pp-model');
+  var ppEffort = $('pp-effort');
+  var effort = 'low';
+
+  LANGS.forEach(function (lang) {
+    var opt = document.createElement('option');
+    opt.value = lang.code;
+    opt.textContent = lang.it === lang.native ? lang.it : lang.it + ' · ' + lang.native;
+    ppLang.appendChild(opt);
+  });
+  MODELS.forEach(function (model) {
+    var opt = document.createElement('option');
+    opt.value = model.id;
+    opt.textContent = model.name;
+    ppModel.appendChild(opt);
+  });
+  $('pp-model-count').textContent = MODELS.length + ' modelli';
+
+  function defaultEffort(efforts) {
+    for (var i = 0; i < ['low', 'medium', 'high'].length; i += 1) {
+      if (efforts.indexOf(['low', 'medium', 'high'][i]) !== -1) return ['low', 'medium', 'high'][i];
+    }
+    return efforts[0] || '';
+  }
+
+  function renderEffort() {
+    var model = null;
+    for (var i = 0; i < MODELS.length; i += 1) if (MODELS[i].id === ppModel.value) model = MODELS[i];
+    var efforts = model ? model.efforts : [];
+    $('pp-effort-wrap').hidden = efforts.length === 0;
+    if (efforts.indexOf(effort) === -1) effort = defaultEffort(efforts);
+    ppEffort.innerHTML = '';
+    efforts.forEach(function (value) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pp-seg-btn';
+      btn.textContent = EFFORT_LABELS[value] || value;
+      btn.title = EFFORT_HINTS[value] || '';
+      btn.dataset.effort = value;
+      btn.setAttribute('aria-pressed', value === effort ? 'true' : 'false');
+      ppEffort.appendChild(btn);
+    });
+    $('pp-effort-hint').textContent = efforts.length ? (EFFORT_HINTS[effort] || '') : '';
+    $('pp-catalog-msg').textContent = ppModel.value + ' · catalogo aggiornato ora';
+  }
+
+  ppModel.addEventListener('change', function () {
+    var model = null;
+    for (var i = 0; i < MODELS.length; i += 1) if (MODELS[i].id === ppModel.value) model = MODELS[i];
+    effort = defaultEffort(model ? model.efforts : []);
+    renderEffort();
+  });
+
+  ppEffort.addEventListener('click', function (event) {
+    var btn = event.target.closest ? event.target.closest('button[data-effort]') : null;
+    if (!btn) return;
+    effort = btn.dataset.effort;
+    renderEffort();
+  });
+
+  renderEffort();
+
+  function showPpView(view) {
+    $('pp-onb').hidden = view !== 'onb';
+    $('pp-set').hidden = view !== 'set';
+    var buttons = document.querySelectorAll('.pp-switch button');
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].classList.toggle('active', buttons[i].dataset.ppview === view);
+    }
+  }
+
+  var ppButtons = document.querySelectorAll('.pp-switch button');
+  for (var b = 0; b < ppButtons.length; b += 1) {
+    (function (btn) {
+      btn.addEventListener('click', function () { showPpView(btn.dataset.ppview); });
+    })(ppButtons[b]);
+  }
+  $('pp-start').addEventListener('click', function () { showPpView('set'); });
+
+  /* ================================================================ demo */
+  var IT = 'Finalmente ho trovato il modo di scrivere in inglese senza copiare e incollare mille volte. Il segreto? Selezioni, schiacci un tasto e il testo è già tradotto. 🚀 #productivity';
+  var EN = 'I finally found a way to write in English without copying and pasting a thousand times. The secret? Select it, hit a key, and the text is already translated. 🚀 #productivity';
+  var META = 'DeepSeek V4.1 Flash 1214 · Veloce';
+
+  var composer = $('composer-text');
+  var charCount = $('char-count');
+  var stage = $('demo-stage');
+  var postCard = $('post-card');
+  var pill = $('demo-pill');
+  var card = $('demo-card');
+  var cardResult = $('dc-result');
+  var cardSkeleton = $('dc-skeleton');
+  var cardApplied = $('dc-applied');
+  var cardActions = $('dc-actions');
+  var cardMeta = $('dc-meta');
+  var cardCopy = $('dc-copy');
+  var cardReplace = $('dc-replace');
+  var cardUndo = $('dc-undo');
+  var stepButtons = document.querySelectorAll('.step-btn');
+
+  var step = 0;
+  var timer = 0;
+  var autoToken = 0;
+  var copyTimer = 0;
+
+  var COPY_STEPS = {
+    1: {
+      title: 'Seleziona',
+      desc: 'Scegli il testo da tradurre, nel composer di X o in qualsiasi campo e pagina. Verso accetta fino a 8.000 caratteri e non tocca nulla finché non glielo chiedi.'
+    },
+    2: {
+      title: 'La pillola',
+      desc: 'Accanto alla selezione compare «Traduci → EN». Un clic — o ⌥⇧T — apre la card; la lingua si cambia al volo dal chip in alto.'
+    },
+    3: {
+      title: 'La traduzione',
+      desc: 'La risposta arriva in streaming. «Sostituisci» riscrive il testo selezionato dov’è; «Copia» lo mette negli appunti. Dove il testo non è modificabile, resta solo Copia.'
+    },
+    4: {
+      title: 'Sostituito',
+      desc: 'Il testo inglese è al posto di quello italiano. «Annulla» ripristina l’originale (e Cmd+Z funziona comunque). Esc o un clic fuori chiudono la card.'
+    }
+  };
+
+  function cancelTimers() {
+    clearTimeout(timer);
+    clearInterval(timer);
+    timer = 0;
+  }
+
+  function resetCopyLabel() {
+    clearTimeout(copyTimer);
+    copyTimer = 0;
+    cardCopy.textContent = 'Copia';
+  }
+
+  function positionDemo() {
+    var stageRect = stage.getBoundingClientRect();
+
+    if (step === 2) {
+      var sel = composer.querySelector('.sel');
+      if (sel) {
+        var rects = sel.getClientRects();
+        var last = rects.length ? rects[rects.length - 1] : sel.getBoundingClientRect();
+        var pw = pill.offsetWidth;
+        var left;
+        if (stage.clientWidth < 560) {
+          left = postCard.getBoundingClientRect().left - stageRect.left + 20;
+        } else {
+          left = last.right - stageRect.left - pw * 0.58;
+          left = Math.max(16, Math.min(left, stage.clientWidth - pw - 16));
+        }
+        pill.style.left = Math.round(left) + 'px';
+        pill.style.top = Math.round(last.bottom - stageRect.top + 10) + 'px';
+      }
+    }
+
+    if (step >= 3) {
+      var postRect = postCard.getBoundingClientRect();
+      var cw = card.offsetWidth;
+      var cardLeft = postRect.left - stageRect.left + 24;
+      cardLeft = Math.max(14, Math.min(cardLeft, stage.clientWidth - cw - 14));
+      var cardTop = postRect.bottom - stageRect.top + 14;
+      card.style.left = Math.round(cardLeft) + 'px';
+      card.style.top = Math.round(cardTop) + 'px';
+      stage.style.paddingBottom = Math.ceil(14 + card.offsetHeight + 18) + 'px';
+    }
+  }
+
+  function setAside(n) {
+    var info = COPY_STEPS[n];
+    $('step-num').textContent = String(n);
+    $('step-title').textContent = info.title;
+    $('step-desc').textContent = info.desc;
+  }
+
+  function setStep(n, opts) {
+    opts = opts || {};
+    cancelTimers();
+    resetCopyLabel();
+    step = n;
+
+    for (var i = 0; i < stepButtons.length; i += 1) {
+      var active = Number(stepButtons[i].dataset.step) === n;
+      stepButtons[i].classList.toggle('active', active);
+      stepButtons[i].setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+
+    composer.innerHTML = '';
+    if (n <= 3) {
+      var span = document.createElement('span');
+      span.className = 'sel';
+      span.textContent = IT;
+      composer.appendChild(span);
+    } else {
+      composer.textContent = EN;
+    }
+    charCount.textContent = (n <= 3 ? IT : EN).length + ' / 280';
+
+    pill.hidden = n !== 2;
+    if (n < 3) stage.style.paddingBottom = '';
+
+    if (n < 3) {
+      card.hidden = true;
+      card.dataset.state = '';
+    } else if (n === 3) {
+      card.hidden = false;
+      card.dataset.state = 'loading';
+      cardSkeleton.hidden = false;
+      cardResult.hidden = true;
+      cardResult.className = 'dc-result';
+      cardResult.textContent = '';
+      cardApplied.hidden = true;
+      cardActions.hidden = true;
+      cardReplace.hidden = false;
+      cardReplace.textContent = 'Sostituisci';
+      cardUndo.hidden = true;
+      cardCopy.hidden = false;
+      cardMeta.textContent = 'Sto traducendo…';
+      var auto = !!opts.auto;
+      timer = setTimeout(function () {
+        if (step === 3) startStream(auto);
+      }, 560);
+    } else {
+      card.hidden = false;
+      card.dataset.state = 'applied';
+      cardSkeleton.hidden = true;
+      cardResult.hidden = true;
+      cardResult.className = 'dc-result';
+      cardResult.textContent = '';
+      cardApplied.hidden = false;
+      cardActions.hidden = false;
+      cardReplace.hidden = true;
+      cardUndo.hidden = false;
+      cardCopy.hidden = false;
+      cardMeta.textContent = META;
+    }
+
+    setAside(n);
+    positionDemo();
+  }
+
+  function startStream(auto) {
+    card.dataset.state = 'streaming';
+    cardSkeleton.hidden = true;
+    cardResult.hidden = false;
+    cardResult.className = 'dc-result streaming';
+    cardResult.textContent = '';
+    cardMeta.textContent = META;
+
+    var words = EN.split(' ');
+    var index = 0;
+    timer = setInterval(function () {
+      if (step !== 3) {
+        clearInterval(timer);
+        return;
+      }
+      index += 1;
+      cardResult.textContent = words.slice(0, index).join(' ');
+      positionDemo();
+      if (index >= words.length) {
+        clearInterval(timer);
+        timer = setTimeout(function () { finishStream(auto); }, 300);
+      }
+    }, 46);
+  }
+
+  function finishStream(auto) {
+    if (step !== 3) return;
+    card.dataset.state = 'done';
+    cardResult.className = 'dc-result';
+    cardResult.textContent = EN;
+    cardSkeleton.hidden = true;
+    cardResult.hidden = false;
+    cardActions.hidden = false;
+    cardReplace.hidden = false;
+    cardReplace.textContent = 'Sostituisci';
+    cardUndo.hidden = true;
+    cardCopy.hidden = false;
+    cardMeta.textContent = META;
+    positionDemo();
+
+    if (auto) {
+      var mine = autoToken;
+      timer = setTimeout(function () {
+        if (mine === autoToken && step === 3) setStep(4);
+      }, 1500);
+    }
+  }
+
+  function runAuto() {
+    autoToken += 1;
+    var mine = autoToken;
+    setStep(1);
+    timer = setTimeout(function () {
+      if (mine !== autoToken) return;
+      setStep(2);
+      timer = setTimeout(function () {
+        if (mine !== autoToken) return;
+        setStep(3, { auto: true });
+      }, 1250);
+    }, 1050);
+  }
+
+  for (var s = 0; s < stepButtons.length; s += 1) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        autoToken += 1;
+        setStep(Number(btn.dataset.step));
+      });
+    })(stepButtons[s]);
+  }
+
+  $('replay').addEventListener('click', runAuto);
+
+  cardReplace.addEventListener('click', function () {
+    if (step !== 3 || card.dataset.state !== 'done') return;
+    autoToken += 1;
+    setStep(4);
+  });
+
+  cardUndo.addEventListener('click', function () {
+    if (step !== 4) return;
+    autoToken += 1;
+    setStep(3);
+  });
+
+  cardCopy.addEventListener('click', function () {
+    var text = step === 3 && card.dataset.state !== 'done' ? '' : EN;
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () {});
+    }
+    clearTimeout(copyTimer);
+    cardCopy.textContent = 'Copiato ✓';
+    copyTimer = setTimeout(function () {
+      cardCopy.textContent = 'Copia';
+    }, 1500);
+  });
+
+  window.addEventListener('resize', positionDemo);
+
+  setStep(2);
+})();
+</script>
+</body>
+</html>
