@@ -51,19 +51,19 @@ async function getCatalog() {
 
 function describeHttpError(status, serverMessage) {
   if (status === 401 || status === 403) {
-    return new VersoError('AUTH', 'Chiave API non valida o non autorizzata. Controllala dalle impostazioni di Verso.');
+    return new VersoError('AUTH', 'Invalid or unauthorized API key. Check it in Verso settings.');
   }
   if (status === 402) {
-    return new VersoError('BILLING', 'Credito OpenCode Go esaurito. Controlla il tuo piano.');
+    return new VersoError('BILLING', 'OpenCode Go credit exhausted. Check your plan.');
   }
   if (status === 429) {
-    return new VersoError('RATE', 'Troppe richieste o limite raggiunto. Riprova tra qualche secondo.');
+    return new VersoError('RATE', 'Too many requests or rate limit reached. Try again in a few seconds.');
   }
   if (status === 404) {
-    return new VersoError('API', 'Modello non disponibile su OpenCode Go. Scegline un altro nelle impostazioni.');
+    return new VersoError('API', 'Model not available on OpenCode Go. Pick another one in settings.');
   }
   const detail = serverMessage ? ' ' + String(serverMessage).slice(0, 180) : '';
-  return new VersoError('API', 'Errore del modello (' + status + ').' + detail);
+  return new VersoError('API', 'Model error (' + status + ').' + detail);
 }
 
 async function readErrorBody(response) {
@@ -94,7 +94,7 @@ function normalizeModel(m) {
 }
 
 async function fetchCatalog(settings) {
-  if (!settings.apiKey) throw new VersoError('NO_KEY', 'Manca la chiave API. Aprila dalle impostazioni di Verso.');
+  if (!settings.apiKey) throw new VersoError('NO_KEY', 'Missing API key. Open Verso settings (extension icon) and paste it.');
   let response;
   try {
     response = await fetch(API_BASE + '/models', {
@@ -104,7 +104,7 @@ async function fetchCatalog(settings) {
       }
     });
   } catch (_) {
-    throw new VersoError('NETWORK', 'Connessione non riuscita. Controlla la rete e riprova.');
+    throw new VersoError('NETWORK', 'Connection failed. Check your network and try again.');
   }
   if (!response.ok) {
     throw describeHttpError(response.status, await readErrorBody(response));
@@ -114,7 +114,7 @@ async function fetchCatalog(settings) {
   const models = raw
     .filter((m) => m && m.id && m.api && m.api['chat-completions'])
     .map(normalizeModel);
-  if (!models.length) throw new VersoError('CATALOG', 'Il catalogo dei modelli è vuoto.');
+  if (!models.length) throw new VersoError('CATALOG', 'The model catalog is empty.');
   return { models, fetchedAt: Date.now(), source: 'live' };
 }
 
@@ -132,7 +132,7 @@ async function refreshCatalog({ force = false } = {}) {
     return {
       ok: false,
       code: err.code || 'API',
-      message: err.message || 'Aggiornamento del catalogo non riuscito.',
+      message: err.message || 'Catalog refresh failed.',
       catalog: cached
     };
   }
@@ -176,13 +176,13 @@ function extractDelta(json) {
 async function runTranslation(port, request, signal) {
   const settings = await getSettings();
   if (!settings.apiKey) {
-    throw new VersoError('NO_KEY', 'Manca la chiave API. Apri le impostazioni di Verso (icona dell’estensione) e incollala.');
+    throw new VersoError('NO_KEY', 'Missing API key. Open Verso settings (extension icon) and paste it.');
   }
 
   const text = typeof request.text === 'string' ? request.text : '';
-  if (!text.trim()) throw new VersoError('EMPTY', 'Nessun testo selezionato.');
+  if (!text.trim()) throw new VersoError('EMPTY', 'No text selected.');
   if (text.length > MAX_TEXT) {
-    throw new VersoError('TOO_LONG', 'Testo troppo lungo: il massimo è ' + MAX_TEXT + ' caratteri.');
+    throw new VersoError('TOO_LONG', 'Text too long: the maximum is ' + MAX_TEXT + ' characters.');
   }
 
   const lang = LANGUAGES.find((l) => l.code === request.targetLang) || LANGUAGES[0];
@@ -217,7 +217,7 @@ async function runTranslation(port, request, signal) {
     });
   } catch (err) {
     if (err && err.name === 'AbortError') return;
-    throw new VersoError('NETWORK', 'Connessione non riuscita. Controlla la rete e riprova.');
+    throw new VersoError('NETWORK', 'Connection failed. Check your network and try again.');
   }
 
   if (!response.ok) {
@@ -282,7 +282,7 @@ async function runTranslation(port, request, signal) {
   }
 
   if (!full.trim()) {
-    throw new VersoError('EMPTY_OUTPUT', 'Il modello non ha restituito testo. Riprova o scegli un altro modello.');
+    throw new VersoError('EMPTY_OUTPUT', 'The model returned no text. Try again or pick another model.');
   }
 
   safePost(port, { type: 'done', text: full, modelName: modelName(model, catalog), effortLabel: effort ? effortLabel(effort) : '' });
@@ -297,7 +297,7 @@ function handleTranslationError(port, err) {
   safePost(port, {
     type: 'error',
     code: 'UNKNOWN',
-    message: 'Qualcosa è andato storto. Riprova.'
+    message: 'Something went wrong. Try again.'
   });
 }
 
@@ -364,7 +364,7 @@ async function installContextMenu() {
     await chrome.contextMenus.removeAll();
     chrome.contextMenus.create({
       id: CONTEXT_MENU_ID,
-      title: 'Traduci con Verso',
+      title: 'Translate with Verso',
       contexts: ['selection']
     });
   } catch (_) {

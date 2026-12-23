@@ -8,54 +8,54 @@
   const API_BASE = 'https://opencode.ai/inference/go/openai/v1';
   const MAX_TEXT = 8000;
 
-  /** Target languages offered by the extension (native name + Italian label). */
+  /** Target languages offered by the extension (native name + English label). */
   const LANGUAGES = [
-    { code: 'en', native: 'English', it: 'Inglese' },
-    { code: 'it', native: 'Italiano', it: 'Italiano' },
-    { code: 'es', native: 'Español', it: 'Spagnolo' },
-    { code: 'fr', native: 'Français', it: 'Francese' },
-    { code: 'de', native: 'Deutsch', it: 'Tedesco' },
-    { code: 'pt', native: 'Português', it: 'Portoghese' },
-    { code: 'nl', native: 'Nederlands', it: 'Olandese' },
-    { code: 'ja', native: '日本語', it: 'Giapponese' },
-    { code: 'ko', native: '한국어', it: 'Coreano' },
-    { code: 'zh', native: '中文（简体）', it: 'Cinese semplificato' },
-    { code: 'ar', native: 'العربية', it: 'Arabo' },
-    { code: 'ru', native: 'Русский', it: 'Russo' },
-    { code: 'tr', native: 'Türkçe', it: 'Turco' },
-    { code: 'pl', native: 'Polski', it: 'Polacco' },
-    { code: 'sv', native: 'Svenska', it: 'Svedese' },
-    { code: 'da', native: 'Dansk', it: 'Danese' },
-    { code: 'no', native: 'Norsk', it: 'Norvegese' },
-    { code: 'fi', native: 'Suomi', it: 'Finlandese' },
-    { code: 'el', native: 'Ελληνικά', it: 'Greco' },
-    { code: 'he', native: 'עברית', it: 'Ebraico' },
-    { code: 'hi', native: 'हिन्दी', it: 'Hindi' },
-    { code: 'id', native: 'Bahasa Indonesia', it: 'Indonesiano' },
-    { code: 'cs', native: 'Čeština', it: 'Ceco' },
-    { code: 'ro', native: 'Română', it: 'Rumeno' },
-    { code: 'uk', native: 'Українська', it: 'Ucraino' }
+    { code: 'en', native: 'English', label: 'English' },
+    { code: 'it', native: 'Italiano', label: 'Italian' },
+    { code: 'es', native: 'Español', label: 'Spanish' },
+    { code: 'fr', native: 'Français', label: 'French' },
+    { code: 'de', native: 'Deutsch', label: 'German' },
+    { code: 'pt', native: 'Português', label: 'Portuguese' },
+    { code: 'nl', native: 'Nederlands', label: 'Dutch' },
+    { code: 'ja', native: '日本語', label: 'Japanese' },
+    { code: 'ko', native: '한국어', label: 'Korean' },
+    { code: 'zh', native: '中文（简体）', label: 'Chinese (Simplified)' },
+    { code: 'ar', native: 'العربية', label: 'Arabic' },
+    { code: 'ru', native: 'Русский', label: 'Russian' },
+    { code: 'tr', native: 'Türkçe', label: 'Turkish' },
+    { code: 'pl', native: 'Polski', label: 'Polish' },
+    { code: 'sv', native: 'Svenska', label: 'Swedish' },
+    { code: 'da', native: 'Dansk', label: 'Danish' },
+    { code: 'no', native: 'Norsk', label: 'Norwegian' },
+    { code: 'fi', native: 'Suomi', label: 'Finnish' },
+    { code: 'el', native: 'Ελληνικά', label: 'Greek' },
+    { code: 'he', native: 'עברית', label: 'Hebrew' },
+    { code: 'hi', native: 'हिन्दी', label: 'Hindi' },
+    { code: 'id', native: 'Bahasa Indonesia', label: 'Indonesian' },
+    { code: 'cs', native: 'Čeština', label: 'Czech' },
+    { code: 'ro', native: 'Română', label: 'Romanian' },
+    { code: 'uk', native: 'Українська', label: 'Ukrainian' }
   ];
 
-  /** Short Italian labels for reasoning effort values. */
+  /** Short labels for reasoning effort values. */
   const EFFORT_LABELS = {
     none: 'Off',
-    minimal: 'Minimo',
-    low: 'Veloce',
-    medium: 'Equilibrato',
-    high: 'Preciso',
-    xhigh: 'Molto',
-    max: 'Massimo'
+    minimal: 'Minimal',
+    low: 'Fast',
+    medium: 'Balanced',
+    high: 'Precise',
+    xhigh: 'Thorough',
+    max: 'Max'
   };
 
   const EFFORT_HINTS = {
-    none: 'Nessun ragionamento: risposta immediata.',
-    minimal: 'Quasi nessun ragionamento.',
-    low: 'Risposta rapida, ideale per frasi brevi.',
-    medium: 'Equilibrato tra velocità e cura.',
-    high: 'Più curato, per testi lunghi o delicati.',
-    xhigh: 'Ragionamento approfondito.',
-    max: 'Massima qualità, un po’ più lento.'
+    none: 'No reasoning: immediate answer.',
+    minimal: 'Barely any reasoning.',
+    low: 'Quick answer, ideal for short sentences.',
+    medium: 'Balanced between speed and care.',
+    high: 'More careful, for long or delicate text.',
+    xhigh: 'In-depth reasoning.',
+    max: 'Top quality, a little slower.'
   };
 
   /** Built-in snapshot of the OpenCode Go catalog (chat-completions models only), used until a live refresh succeeds. */

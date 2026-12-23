@@ -60,12 +60,12 @@
 
   function timeAgo(ts) {
     const seconds = Math.max(0, Math.round((Date.now() - ts) / 1000));
-    if (seconds < 60) return 'ora';
+    if (seconds < 60) return 'now';
     const minutes = Math.round(seconds / 60);
-    if (minutes < 60) return minutes + ' min fa';
+    if (minutes < 60) return minutes + ' min ago';
     const hours = Math.round(minutes / 60);
-    if (hours < 24) return hours + ' h fa';
-    return Math.round(hours / 24) + ' g fa';
+    if (hours < 24) return hours + ' h ago';
+    return Math.round(hours / 24) + ' d ago';
   }
 
   /* ---------------------------------------------------------------- rendering */
@@ -82,7 +82,7 @@
   function renderStatus() {
     const status = $('status');
     status.classList.toggle('bad', authError);
-    $('status-text').textContent = authError ? 'Chiave da controllare' : 'Collegato';
+    $('status-text').textContent = authError ? 'Check key' : 'Connected';
   }
 
   function buildLanguageSelect() {
@@ -91,7 +91,7 @@
     LANGUAGES.forEach((lang) => {
       const option = document.createElement('option');
       option.value = lang.code;
-      option.textContent = lang.it === lang.native ? lang.it : lang.it + ' · ' + lang.native;
+      option.textContent = lang.label === lang.native ? lang.label : lang.label + ' · ' + lang.native;
       select.appendChild(option);
     });
   }
@@ -119,11 +119,11 @@
     if (!models.some((m) => m.id === settings.model)) {
       const option = document.createElement('option');
       option.value = settings.model;
-      option.textContent = settings.model + ' (non in catalogo)';
+      option.textContent = settings.model + ' (not in catalog)';
       select.appendChild(option);
     }
     select.value = settings.model;
-    $('model-count').textContent = models.length + (models.length === 1 ? ' modello' : ' modelli');
+    $('model-count').textContent = models.length + (models.length === 1 ? ' model' : ' models');
 
     const msg = $('catalog-msg');
     if (catalogNote) {
@@ -131,8 +131,8 @@
       msg.className = 'fine ' + (catalogNote.kind || '');
     } else {
       const when = catalog.source === 'live' && catalog.fetchedAt
-        ? 'catalogo aggiornato ' + timeAgo(catalog.fetchedAt)
-        : 'catalogo integrato';
+        ? 'catalog updated ' + timeAgo(catalog.fetchedAt)
+        : 'built-in catalog';
       msg.textContent = settings.model + ' · ' + when;
       msg.className = 'fine';
     }
@@ -162,10 +162,10 @@
     const input = $('key-input');
     input.value = settings.apiKey;
     input.type = 'password';
-    $('key-eye').textContent = 'Mostra';
-    $('key-eye').setAttribute('aria-label', 'Mostra chiave');
+    $('key-eye').textContent = 'Show';
+    $('key-eye').setAttribute('aria-label', 'Show key');
     $('key-save').disabled = true;
-    setKeyMsg('Resta solo in questo browser.', '');
+    setKeyMsg('Stays in this browser only.', '');
   }
 
   function setKeyMsg(text, kind) {
@@ -190,7 +190,7 @@
   }
 
   async function refreshCatalog() {
-    if (!settings.apiKey) return { ok: false, code: 'NO_KEY', message: 'Manca la chiave.' };
+    if (!settings.apiKey) return { ok: false, code: 'NO_KEY', message: 'Missing key.' };
     setRefreshing(true);
     let res = null;
     try {
@@ -205,7 +205,7 @@
       catalogNote = null;
       return res;
     }
-    if (!res) return { ok: false, code: 'NO_RESPONSE', message: 'Nessuna risposta dal servizio.' };
+    if (!res) return { ok: false, code: 'NO_RESPONSE', message: 'No response from the service.' };
     if (res.code === 'AUTH') authError = true;
     return res;
   }
@@ -221,9 +221,9 @@
       renderAll();
     } else if (res.code === 'AUTH') {
       renderAll();
-      setKeyMsg('La chiave salvata non è più valida. Incollane una nuova e salva.', 'bad');
+      setKeyMsg('The saved key is no longer valid. Paste a new one and save.', 'bad');
     } else {
-      catalogNote = { text: 'Catalogo integrato: aggiornamento non riuscito.', kind: 'warn' };
+      catalogNote = { text: 'Built-in catalog: refresh failed.', kind: 'warn' };
       renderAll();
     }
   }
@@ -236,9 +236,9 @@
       renderAll();
     } else if (res.code === 'AUTH') {
       renderAll();
-      setKeyMsg('Chiave non valida: controllala e salvala di nuovo.', 'bad');
+      setKeyMsg('Invalid key: check it and save it again.', 'bad');
     } else {
-      catalogNote = { text: 'Aggiornamento non riuscito: uso il catalogo integrato.', kind: 'warn' };
+      catalogNote = { text: 'Refresh failed: using the built-in catalog.', kind: 'warn' };
       renderAll();
     }
   }
@@ -263,7 +263,7 @@
     if (!shortcut) {
       const empty = document.createElement('span');
       empty.className = 'keys-empty';
-      empty.textContent = 'Non assegnata';
+      empty.textContent = 'Not assigned';
       wrap.appendChild(empty);
       return;
     }
@@ -287,20 +287,20 @@
     event.preventDefault();
     const key = $('onb-key').value.trim();
     if (!key) {
-      setOnbError('Incolla la chiave per continuare.');
+      setOnbError('Paste your key to continue.');
       return;
     }
     setOnbError('');
     const submit = $('onb-submit');
     submit.disabled = true;
-    submit.textContent = 'Verifico la chiave…';
+    submit.textContent = 'Checking key…';
 
     settings.apiKey = key;
     await saveSettings();
     const res = await refreshCatalog();
 
     submit.disabled = false;
-    submit.innerHTML = 'Inizia a tradurre <span aria-hidden="true">→</span>';
+    submit.innerHTML = 'Start translating <span aria-hidden="true">→</span>';
 
     if (res.ok) {
       if (normalizeEffort()) await saveSettings();
@@ -311,11 +311,11 @@
     if (res.code === 'AUTH') {
       settings.apiKey = '';
       await saveSettings();
-      setOnbError('Chiave non valida: controlla di averla copiata per intero.');
+      setOnbError('Invalid key: check that you copied all of it.');
       return;
     }
     // Network hiccup: keep the key and open settings with the built-in catalog.
-    catalogNote = { text: 'Catalogo integrato: aggiornamento non riuscito (rete?).', kind: 'warn' };
+    catalogNote = { text: 'Built-in catalog: refresh failed (network?).', kind: 'warn' };
     if (normalizeEffort()) await saveSettings();
     showView('settings');
     renderAll();
@@ -330,8 +330,8 @@
     } catch (_) {
       ok = false;
     }
-    btn.textContent = ok ? 'Copiato ✓' : 'Copia a mano';
-    window.setTimeout(() => { btn.textContent = 'Copia'; }, 1700);
+    btn.textContent = ok ? 'Copied ✓' : 'Copy manually';
+    window.setTimeout(() => { btn.textContent = 'Copy'; }, 1700);
   }
 
   function toggleVisibility(inputId, buttonId) {
@@ -339,8 +339,8 @@
     const btn = $(buttonId);
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    btn.textContent = show ? 'Nascondi' : 'Mostra';
-    btn.setAttribute('aria-label', show ? 'Nascondi chiave' : 'Mostra chiave');
+    btn.textContent = show ? 'Hide' : 'Show';
+    btn.setAttribute('aria-label', show ? 'Hide key' : 'Show key');
   }
 
   /* ---------------------------------------------------------------- settings handlers */
@@ -360,7 +360,7 @@
   async function onKeySave() {
     const key = $('key-input').value.trim();
     if (!key) {
-      setKeyMsg('Incolla una chiave per continuare.', 'bad');
+      setKeyMsg('Paste a key to continue.', 'bad');
       return;
     }
     settings.apiKey = key;
@@ -369,13 +369,13 @@
     if (res.ok && normalizeEffort()) await saveSettings();
     renderAll();
     if (res.ok) {
-      setKeyMsg('Chiave verificata. Catalogo aggiornato.', 'ok');
+      setKeyMsg('Key verified. Catalog updated.', 'ok');
     } else if (res.code === 'AUTH') {
-      setKeyMsg('Chiave non valida. Controllala e riprova.', 'bad');
+      setKeyMsg('Invalid key. Check it and try again.', 'bad');
     } else {
-      catalogNote = { text: 'Chiave salvata, ma il catalogo non si è aggiornato.', kind: 'warn' };
+      catalogNote = { text: 'Key saved, but the catalog could not be refreshed.', kind: 'warn' };
       renderModels();
-      setKeyMsg('Chiave salvata. Il catalogo resta quello integrato.', 'warn');
+      setKeyMsg('Key saved. The built-in catalog stays in use.', 'warn');
     }
   }
 
@@ -384,12 +384,12 @@
       const result = chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
       if (result && typeof result.catch === 'function') {
         result.catch(() => {
-          catalogNote = { text: 'Apri brave://extensions/shortcuts per cambiare la scorciatoia.', kind: 'warn' };
+          catalogNote = { text: 'Open brave://extensions/shortcuts to change the shortcut.', kind: 'warn' };
           renderModels();
         });
       }
     } catch (_) {
-      catalogNote = { text: 'Apri brave://extensions/shortcuts per cambiare la scorciatoia.', kind: 'warn' };
+      catalogNote = { text: 'Open brave://extensions/shortcuts to change the shortcut.', kind: 'warn' };
       renderModels();
     }
   }

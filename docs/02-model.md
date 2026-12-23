@@ -44,17 +44,17 @@ Stored under `chrome.storage.local` key `catalog`:
 
 | Effort | Label | Hint |
 |---|---|---|
-| `none` | Off | Nessun ragionamento: risposta immediata. |
-| `minimal` | Minimo | Quasi nessun ragionamento. |
-| `low` | Veloce | Risposta rapida, ideale per frasi brevi. |
-| `medium` | Equilibrato | Equilibrato tra velocità e cura. |
-| `high` | Preciso | Più curato, per testi lunghi o delicati. |
-| `xhigh` | Molto | Ragionamento approfondito. |
-| `max` | Massimo | Massima qualità, un po’ più lento. |
+| `none` | Off | No reasoning: immediate answer. |
+| `minimal` | Minimal | Barely any reasoning. |
+| `low` | Fast | Quick answer, ideal for short sentences. |
+| `medium` | Balanced | Balanced between speed and care. |
+| `high` | Precise | More careful, for long or delicate text. |
+| `xhigh` | Thorough | In-depth reasoning. |
+| `max` | Max | Top quality, a little slower. |
 
 ## Languages
 
-`LANGUAGES` lists 25 targets as `{ code, native, it }`: en, it, es, fr, de, pt, nl, ja, ko, zh, ar, ru, tr, pl, sv, da, no, fi, el, he, hi, id, cs, ro, uk. Code `en` (English) is the default. The popup option text is `{it} · {native}` unless both coincide; the card and its menu show native names only. `languageByCode` falls back to the first language on unknown codes.
+`LANGUAGES` lists 25 targets as `{ code, native, label }`: en, it, es, fr, de, pt, nl, ja, ko, zh, ar, ru, tr, pl, sv, da, no, fi, el, he, hi, id, cs, ro, uk. Code `en` (English) is the default. The popup option text is `{label} · {native}` unless both coincide; the card and its menu show native names only. `languageByCode` falls back to the first language on unknown codes.
 
 ## Other shared limits
 

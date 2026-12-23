@@ -43,20 +43,20 @@ Owner: the HTTP integration with the translation provider done by `extension/bac
 
 ## Errors
 
-Background `VersoError` codes sent to the card: `NO_KEY`, `EMPTY`, `TOO_LONG`, `AUTH`, `BILLING`, `RATE`, `API`, `NETWORK`, `EMPTY_OUTPUT`, `CATALOG`; unexpected exceptions become `UNKNOWN`. Content-side codes `Connessione interrotta` / `Estensione non disponibile` cover port disconnect or a failed `connect` (error titles in [`01-usage.md`](01-usage.md)).
+Background `VersoError` codes sent to the card: `NO_KEY`, `EMPTY`, `TOO_LONG`, `AUTH`, `BILLING`, `RATE`, `API`, `NETWORK`, `EMPTY_OUTPUT`, `CATALOG`; unexpected exceptions become `UNKNOWN`. Content-side codes `Connection interrupted` / `Extension unavailable` cover port disconnect or a failed `connect` (error titles in [`01-usage.md`](01-usage.md)).
 
 | Condition | Code | User-facing message (from background) | Retry allowed |
 |---|---|---|---|
-| No `apiKey` stored | `NO_KEY` | Manca la chiave API. Apri le impostazioni di Verso (icona dell’estensione) e incollala. | no |
-| HTTP 401 / 403 | `AUTH` | Chiave API non valida o non autorizzata. Controllala dalle impostazioni di Verso. | yes |
-| HTTP 402 | `BILLING` | Credito OpenCode Go esaurito. Controlla il tuo piano. | yes |
-| HTTP 429 | `RATE` | Troppe richieste o limite raggiunto. Riprova tra qualche secondo. | yes |
-| HTTP 404 | `API` | Modello non disponibile su OpenCode Go. Scegline un altro nelle impostazioni. | yes |
-| Other HTTP error | `API` | Errore del modello ({status}). {detail, max 180 chars} | yes |
-| Fetch failure | `NETWORK` | Connessione non riuscita. Controlla la rete e riprova. | yes |
-| Text over 8,000 chars | `TOO_LONG` | Testo troppo lungo: il massimo è 8000 caratteri. | no |
-| Empty selection | `EMPTY` | Nessun testo selezionato. | no |
-| Empty model output | `EMPTY_OUTPUT` | Il modello non ha restituito testo. Riprova o scegli un altro modello. | yes |
+| No `apiKey` stored | `NO_KEY` | Missing API key. Open Verso settings (extension icon) and paste it. | no |
+| HTTP 401 / 403 | `AUTH` | Invalid or unauthorized API key. Check it in Verso settings. | yes |
+| HTTP 402 | `BILLING` | OpenCode Go credit exhausted. Check your plan. | yes |
+| HTTP 429 | `RATE` | Too many requests or rate limit reached. Try again in a few seconds. | yes |
+| HTTP 404 | `API` | Model not available on OpenCode Go. Pick another one in settings. | yes |
+| Other HTTP error | `API` | Model error ({status}). {detail, max 180 chars} | yes |
+| Fetch failure | `NETWORK` | Connection failed. Check your network and try again. | yes |
+| Text over 8,000 chars | `TOO_LONG` | Text too long: the maximum is 8000 characters. | no |
+| Empty selection | `EMPTY` | No text selected. | no |
+| Empty model output | `EMPTY_OUTPUT` | The model returned no text. Try again or pick another model. | yes |
 
 Catalog refresh failures reuse the same code mapping (AUTH marks the key invalid); the popup reports them as catalog notes instead of card errors.
 

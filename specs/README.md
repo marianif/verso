@@ -23,12 +23,13 @@
 | 0002-openai-provider.md | pending | M1 | `docs/04-api.md` (planned providers), `docs/03-ui.md` (settings), `docs/02-model.md` (settings) |
 | 0003-claude-provider.md | pending | M1 | `docs/04-api.md` (planned providers), `docs/03-ui.md` (settings), `docs/02-model.md` (settings) |
 | 0004-chrome-web-store.md | pending | M2 | `docs/05-build.md` (distribution) |
+| [0005-english-localization.md](0005-english-localization.md) | verified | M1 | `docs/01-usage.md`, `docs/02-model.md`, `docs/03-ui.md`, `docs/04-api.md`, `docs/05-build.md` |
 
 Pending rows become files when their milestone starts. The index is the thread: status here and `Next step` in the active spec say what happens next.
 
 ## Current state (23 Dec 2026)
 
-v0.1.0 is built, verified and documented; spec 0001 is frozen history. No spec is active. Next planned increments, in order: 0002 OpenAI provider and 0003 Claude provider (recorded requirement: Verso must be compatible with OpenAI and Anthropic Claude as well as OpenCode Go), then 0004 Chrome Web Store publication — postponed until the developer-account fee is paid.
+v0.1.0 is built, verified and documented; spec 0001 is frozen history. Spec 0005 is built and verified: the repository, preview page and extension UI are in English. No spec is active. Next planned increments, in order: 0002 OpenAI provider and 0003 Claude provider (recorded requirement: Verso must be compatible with OpenAI and Anthropic Claude as well as OpenCode Go), then 0004 Chrome Web Store publication — postponed until the developer-account fee is paid.
 
 ## Coverage map (truth → specs)
 
@@ -41,6 +42,7 @@ v0.1.0 is built, verified and documented; spec 0001 is frozen history. No spec i
 | `docs/04-api.md` (OpenCode Go provider, catalog, prompt, streaming, error mapping) | 0001 (verified); planned providers OpenAI and Claude — 0002, 0003 (pending) |
 | `docs/05-build.md` (stack, layout, checks, versioning) | 0001 (verified); distribution — 0004 (pending) |
 | `docs/adr/0001-direct-provider-api-byok.md` | 0001 (verified) |
+| UI and repository language: English copy across extension, preview, README and docs (`docs/03-ui.md`) | 0005 (verified) |
 
 A section of truth with no spec in this table is either not yet planned or a gap: add it to the right spec before closing that spec.
 

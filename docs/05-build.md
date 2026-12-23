@@ -27,11 +27,11 @@ LICENSE                    MIT, Copyright (c) 2026 Federica Mariani
 
 ## Manifest facts
 
-- Name `Verso — Traduci e sostituisci`, short name `Verso`, version `0.1.0` (kept in sync with the popup footer `Verso 0.1.0`).
+- Name `Verso — Translate & Replace`, short name `Verso`, version `0.1.0` (kept in sync with the popup footer `Verso 0.1.0`).
 - Permissions: `storage`, `contextMenus`; host permission `https://opencode.ai/*`; no `tabs` permission (active-tab queries and messages to injected content scripts need none).
 - Content script `shared.js` + `content.js` on `<all_urls>`, top frame only, `document_idle`.
 - Command `translate-selection`: `Alt+Shift+T` (also on mac).
-- Context menu item `verso-translate`, title `Traduci con Verso`, context `selection`; recreated on install/startup.
+- Context menu item `verso-translate`, title `Translate with Verso`, context `selection`; recreated on install/startup.
 
 ## Load locally
 
@@ -42,9 +42,9 @@ LICENSE                    MIT, Copyright (c) 2026 Federica Mariani
 
 - Syntax: `for f in extension/shared.js extension/background.js extension/content.js extension/popup.js; do node --check "$f"; done` and `python3 -m json.tool extension/manifest.json > /dev/null`.
 - Spec audit: `node scripts/spec-audit.mjs --strict` (also runs in GitHub Actions).
-- End-to-end verification used during v0.1 (Playwright Chromium with the unpacked extension, against the real OpenCode Go API; scripts were run ad hoc and are not committed because they read the user's key at runtime): contenteditable pill → streaming → Sostituisci → Annulla; textarea select → Sostituisci → Annulla; static paragraph copy-only and per-card language switch to French; Escape closes the card; missing key shows `Manca la chiave API`; real popup onboarding with key validation, live 21-model catalog, model/effort change, persistence after reload and invalid-key state.
+- End-to-end verification used during v0.1 (Playwright Chromium with the unpacked extension, against the real OpenCode Go API; scripts were run ad hoc and are not committed because they read the user's key at runtime): contenteditable pill → streaming → Replace → Undo; textarea select → Replace → Undo; static paragraph copy-only and per-card language switch to French; Escape closes the card; missing key shows `Missing API key`; real popup onboarding with key validation, live 21-model catalog, model/effort change, persistence after reload and invalid-key state.
 - Preview QA: `preview.html` checked at 1280 px and 390 px widths (no horizontal overflow, no console errors; step buttons, Rigioca, language switch and model/effort mock work).
-- Not yet verified on the live X composer: replacement relies on `execCommand('insertText')` on a Draft.js contenteditable and must be tried manually; fall back to Copia if the editor blocks it.
+- Not yet verified on the live X composer: replacement relies on `execCommand('insertText')` on a Draft.js contenteditable and must be tried manually; fall back to Copy if the editor blocks it.
 
 ## Versioning and release policy
 

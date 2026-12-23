@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
 
     <div id="loading" class="loading">
       <svg class="mark" width="32" height="32" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#FF5A36"/><path d="M43 80 L43 101 Q43 107 48 104 L67 86 Z" fill="#FFF7EA"/><rect x="22" y="24" width="84" height="62" rx="18" fill="#FFF7EA"/><path d="M44 45 L64 70 L84 45" fill="none" stroke="#FF5A36" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Un attimo…</span>
+      <span>One moment…</span>
     </div>
 
     <!-- First run: ask for the API key -->
@@ -20,36 +20,36 @@
         <svg class="mark" width="32" height="32" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#FF5A36"/><path d="M43 80 L43 101 Q43 107 48 104 L67 86 Z" fill="#FFF7EA"/><rect x="22" y="24" width="84" height="62" rx="18" fill="#FFF7EA"/><path d="M44 45 L64 70 L84 45" fill="none" stroke="#FF5A36" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div>
           <div class="wordmark">verso</div>
-          <div class="tagline">Dagli un altro verso.</div>
+          <div class="tagline">Give it another turn.</div>
         </div>
       </header>
 
-      <h1 class="onb-title">Traduci dove scrivi.<br><em>Senza copiare e incollare.</em></h1>
-      <p class="onb-sub">Incolla la chiave di OpenCode Go: selezioni un testo, premi la pillola e lo ritrovi tradotto al suo posto.</p>
+      <h1 class="onb-title">Translate where you write.<br><em>No copying and pasting.</em></h1>
+      <p class="onb-sub">Paste your OpenCode Go key: select some text, click the pill, and find it translated right where it was.</p>
 
       <form id="onb-form" novalidate>
-        <label class="field-label" for="onb-key">Chiave API · OpenCode Go</label>
+        <label class="field-label" for="onb-key">API key · OpenCode Go</label>
         <div class="input-wrap">
-          <input id="onb-key" type="password" autocomplete="off" spellcheck="false" placeholder="Incolla la chiave…">
-          <button type="button" class="eye" id="onb-eye" aria-label="Mostra chiave">Mostra</button>
+          <input id="onb-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key…">
+          <button type="button" class="eye" id="onb-eye" aria-label="Show key">Show</button>
         </div>
         <p class="form-err" id="onb-err" role="alert" hidden></p>
-        <button type="submit" class="btn-primary" id="onb-submit">Inizia a tradurre <span aria-hidden="true">→</span></button>
+        <button type="submit" class="btn-primary" id="onb-submit">Start translating <span aria-hidden="true">→</span></button>
       </form>
 
       <details class="help">
-        <summary>Dove trovo la chiave?</summary>
-        <p>È già sul tuo Mac, nel file di configurazione di OpenCode. Apri il Terminale, incolla questo comando e la chiave finisce negli appunti:</p>
+        <summary>Where do I find the key?</summary>
+        <p>It is already on your Mac, in the OpenCode config file. Open Terminal, paste this command and the key lands on your clipboard:</p>
         <div class="code-row">
           <code id="cmd-text">jq -r '."opencode-go".key' ~/.local/share/opencode/auth.json | pbcopy</code>
-          <button type="button" class="copy-cmd" id="copy-cmd">Copia</button>
+          <button type="button" class="copy-cmd" id="copy-cmd">Copy</button>
         </div>
-        <p>Poi incollala qui sopra. La trovi anche a mano in <code>~/.local/share/opencode/auth.json</code>, sotto <code>opencode-go</code>.</p>
+        <p>Then paste it above. You can also find it by hand in <code>~/.local/share/opencode/auth.json</code>, under <code>opencode-go</code>.</p>
       </details>
 
       <p class="privacy">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.2" y="5.2" width="7.6" height="5.3" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 5.2V4a2 2 0 0 1 4 0v1.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
-        <span>La chiave resta solo in questo browser. Il testo selezionato va a OpenCode Go soltanto quando premi Traduci.</span>
+        <span>The key stays in this browser only. Selected text goes to OpenCode Go only when you press Translate.</span>
       </p>
     </section>
 
@@ -59,24 +59,24 @@
         <svg class="mark" width="32" height="32" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#FF5A36"/><path d="M43 80 L43 101 Q43 107 48 104 L67 86 Z" fill="#FFF7EA"/><rect x="22" y="24" width="84" height="62" rx="18" fill="#FFF7EA"/><path d="M44 45 L64 70 L84 45" fill="none" stroke="#FF5A36" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div class="head-txt">
           <div class="wordmark">verso</div>
-          <div class="tagline">Dagli un altro verso.</div>
+          <div class="tagline">Give it another turn.</div>
         </div>
-        <span class="status" id="status"><i></i><span id="status-text">Collegato</span></span>
+        <span class="status" id="status"><i></i><span id="status-text">Connected</span></span>
       </header>
 
       <section class="sec">
-        <div class="sec-head"><span class="sec-title">Lingua di destinazione</span></div>
+        <div class="sec-head"><span class="sec-title">Target language</span></div>
         <div class="select-wrap">
-          <select id="lang-select" aria-label="Lingua di destinazione"></select>
+          <select id="lang-select" aria-label="Target language"></select>
           <svg class="sel-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 L6 7.75 L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <div class="toggle-row">
           <div>
-            <div class="row-title">Pillola accanto alla selezione</div>
-            <div class="row-sub">Dopo aver selezionato un testo, tocca «Traduci».</div>
+            <div class="row-title">Pill next to the selection</div>
+            <div class="row-sub">After selecting text, click “Translate”.</div>
           </div>
           <label class="switch">
-            <input type="checkbox" id="pill-toggle" aria-label="Mostra la pillola accanto alla selezione">
+            <input type="checkbox" id="pill-toggle" aria-label="Show the pill next to the selection">
             <span class="slider"></span>
           </label>
         </div>
@@ -84,47 +84,47 @@
 
       <section class="sec">
         <div class="sec-head">
-          <span class="sec-title">Modello</span>
+          <span class="sec-title">Model</span>
           <span class="sec-side">
-            <span id="model-count">21 modelli</span>
-            <button type="button" class="icon-btn" id="refresh-btn" aria-label="Aggiorna il catalogo" title="Aggiorna il catalogo">
+            <span id="model-count">21 models</span>
+            <button type="button" class="icon-btn" id="refresh-btn" aria-label="Refresh catalog" title="Refresh catalog">
               <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.52-3.68M13.2 2.6v2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </span>
         </div>
         <div class="select-wrap">
-          <select id="model-select" aria-label="Modello"></select>
+          <select id="model-select" aria-label="Model"></select>
           <svg class="sel-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 L6 7.75 L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <p class="fine" id="catalog-msg"></p>
         <div id="effort-wrap" hidden>
           <div class="effort-head">
-            <span class="field-label">Impegno</span>
+            <span class="field-label">Effort</span>
             <span class="effort-hint" id="effort-hint"></span>
           </div>
-          <div class="segmented" id="effort-group" role="group" aria-label="Impegno di ragionamento"></div>
+          <div class="segmented" id="effort-group" role="group" aria-label="Reasoning effort"></div>
         </div>
       </section>
 
       <section class="sec sec-tight">
-        <div class="sec-head"><span class="sec-title">Scorciatoia</span></div>
+        <div class="sec-head"><span class="sec-title">Shortcut</span></div>
         <div class="shortcut-row">
           <span class="keys" id="keys"></span>
-          <span class="shortcut-desc">Traduci la selezione</span>
-          <button type="button" class="link-btn" id="edit-shortcut">Modifica</button>
+          <span class="shortcut-desc">Translate selection</span>
+          <button type="button" class="link-btn" id="edit-shortcut">Change</button>
         </div>
       </section>
 
       <section class="sec sec-tight">
-        <div class="sec-head"><span class="sec-title">Chiave API · OpenCode Go</span></div>
+        <div class="sec-head"><span class="sec-title">API key · OpenCode Go</span></div>
         <div class="key-row">
           <div class="input-wrap">
-            <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="Incolla la chiave…" aria-label="Chiave API OpenCode Go">
-            <button type="button" class="eye" id="key-eye" aria-label="Mostra chiave">Mostra</button>
+            <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key…" aria-label="OpenCode Go API key">
+            <button type="button" class="eye" id="key-eye" aria-label="Show key">Show</button>
           </div>
-          <button type="button" class="btn-small" id="key-save" disabled>Salva</button>
+          <button type="button" class="btn-small" id="key-save" disabled>Save</button>
         </div>
-        <p class="fine" id="key-msg">Resta solo in questo browser.</p>
+        <p class="fine" id="key-msg">Stays in this browser only.</p>
       </section>
 
       <footer class="foot">

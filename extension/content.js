@@ -174,36 +174,36 @@
   function buildMarkup() {
     const mark = markSvg(22);
     return [
-      '<button type="button" class="v-pill" hidden aria-label="Traduci il testo selezionato con Verso">',
+      '<button type="button" class="v-pill" hidden aria-label="Translate the selected text with Verso">',
       '  <span class="v-pill-mark">' + mark + '</span>',
-      '  <span class="v-pill-text">Traduci</span>',
+      '  <span class="v-pill-text">Translate</span>',
       '  <span class="v-pill-lang">→ EN</span>',
       '</button>',
-      '<div class="v-card" hidden role="dialog" aria-label="Verso — traduzione">',
+      '<div class="v-card" hidden role="dialog" aria-label="Verso — translation">',
       '  <div class="v-card-head">',
       '    <span class="v-brand"><span class="v-brand-mark">' + mark + '</span><span class="v-word">verso</span></span>',
-      '    <button class="v-lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Cambia lingua di destinazione">',
+      '    <button class="v-lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Change target language">',
       '      <span class="v-lang-arrow">→</span><span class="v-lang-name">English</span>',
       '      <svg class="v-chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       '    </button>',
-      '    <button class="v-close" type="button" aria-label="Chiudi" title="Chiudi (Esc)">',
+      '    <button class="v-close" type="button" aria-label="Close" title="Close (Esc)">',
       '      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
       '    </button>',
-      '    <div class="v-lang-menu" role="listbox" aria-label="Lingua di destinazione" hidden></div>',
+      '    <div class="v-lang-menu" role="listbox" aria-label="Target language" hidden></div>',
       '  </div>',
       '  <div class="v-body">',
       '    <div class="v-result" dir="auto" aria-live="polite"></div>',
       '    <div class="v-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>',
       '    <div class="v-error" role="alert" hidden><div class="v-error-title"></div><div class="v-error-text"></div></div>',
-      '    <div class="v-applied" hidden><span class="v-applied-mark">✓</span><span class="v-applied-text">Testo sostituito</span></div>',
+      '    <div class="v-applied" hidden><span class="v-applied-mark">✓</span><span class="v-applied-text">Text replaced</span></div>',
       '  </div>',
       '  <div class="v-foot">',
       '    <div class="v-meta"></div>',
       '    <div class="v-actions">',
-      '      <button class="v-btn v-btn-ghost" type="button" data-act="copy" hidden>Copia</button>',
-      '      <button class="v-btn v-btn-primary" type="button" data-act="replace" hidden>Sostituisci</button>',
-      '      <button class="v-btn v-btn-ghost" type="button" data-act="undo" hidden>Annulla</button>',
-      '      <button class="v-btn v-btn-primary" type="button" data-act="retry" hidden>Riprova</button>',
+      '      <button class="v-btn v-btn-ghost" type="button" data-act="copy" hidden>Copy</button>',
+      '      <button class="v-btn v-btn-primary" type="button" data-act="replace" hidden>Replace</button>',
+      '      <button class="v-btn v-btn-ghost" type="button" data-act="undo" hidden>Undo</button>',
+      '      <button class="v-btn v-btn-primary" type="button" data-act="retry" hidden>Retry</button>',
       '    </div>',
       '  </div>',
       '</div>'
@@ -356,15 +356,15 @@
 
   function errorTitle(code) {
     switch (code) {
-      case 'NO_KEY': return 'Manca la chiave API';
-      case 'AUTH': return 'Chiave non valida';
-      case 'RATE': return 'Troppe richieste';
-      case 'TOO_LONG': return 'Testo troppo lungo';
-      case 'NETWORK': return 'Nessuna connessione';
-      case 'BILLING': return 'Credito esaurito';
-      case 'EMPTY_OUTPUT': return 'Nessuna traduzione';
-      case 'EMPTY': return 'Nessun testo';
-      default: return 'Traduzione non riuscita';
+      case 'NO_KEY': return 'Missing API key';
+      case 'AUTH': return 'Invalid key';
+      case 'RATE': return 'Too many requests';
+      case 'TOO_LONG': return 'Text too long';
+      case 'NETWORK': return 'No connection';
+      case 'BILLING': return 'Credit exhausted';
+      case 'EMPTY_OUTPUT': return 'No translation';
+      case 'EMPTY': return 'No text';
+      default: return 'Translation failed';
     }
   }
 
@@ -403,9 +403,9 @@
     els.copyBtn.classList.toggle('v-btn-primary', copyPrimary);
     els.copyBtn.classList.toggle('v-btn-ghost', !copyPrimary);
 
-    if (!copyResetTimer) els.copyBtn.textContent = 'Copia';
+    if (!copyResetTimer) els.copyBtn.textContent = 'Copy';
 
-    if (loading) els.meta.textContent = 'Sto traducendo…';
+    if (loading) els.meta.textContent = 'Translating…';
     else if (error) els.meta.textContent = '';
     else els.meta.textContent = s.metaLabel || '';
     els.meta.title = els.meta.textContent;
@@ -505,7 +505,7 @@
     copyResetTimer = 0;
     window.clearTimeout(metaResetTimer);
     metaResetTimer = 0;
-    els.copyBtn.textContent = 'Copia';
+    els.copyBtn.textContent = 'Copy';
 
     state.status = 'loading';
     state.translation = '';
@@ -548,7 +548,7 @@
         state.status = 'error';
         state.error = {
           title: errorTitle(msg.code),
-          text: msg.message || 'Errore imprevisto.',
+          text: msg.message || 'Unexpected error.',
           retry: msg.code !== 'NO_KEY' && msg.code !== 'EMPTY'
         };
         renderCard();
@@ -562,7 +562,7 @@
       activePort = null;
       if (state && (state.status === 'loading' || state.status === 'streaming')) {
         state.status = 'error';
-        state.error = { title: 'Connessione interrotta', text: 'Il servizio si è chiuso prima di finire. Riprova.', retry: true };
+        state.error = { title: 'Connection interrupted', text: 'The service closed before finishing. Try again.', retry: true };
         renderCard();
         positionCard();
       }
@@ -573,7 +573,7 @@
     } catch (_) {
       activePort = null;
       state.status = 'error';
-      state.error = { title: 'Estensione non disponibile', text: 'Ricarica la pagina e riprova.', retry: false };
+      state.error = { title: 'Extension unavailable', text: 'Reload the page and try again.', retry: false };
       renderCard();
       positionCard();
     }
@@ -669,7 +669,7 @@
     if (sel.kind === 'contenteditable') ok = replaceInEditable(sel, translation);
     else if (sel.kind === 'input' || sel.kind === 'textarea') ok = replaceInField(sel, translation);
     if (!ok) {
-      flashMeta('Non riesco a sostituire qui: usa Copia.');
+      flashMeta('Cannot replace here: use Copy.');
       return;
     }
     state.status = 'applied';
@@ -703,7 +703,7 @@
     }
 
     if (ok) closeCard();
-    else flashMeta('Annulla non riuscito: premi Cmd+Z nel campo.');
+    else flashMeta('Undo failed: press Cmd+Z in the field.');
   }
 
   /* ---------------------------------------------------------------- clipboard */
@@ -733,14 +733,14 @@
     if (!state || !state.translation) return;
     const ok = await copyText(state.translation);
     if (!ok) {
-      flashMeta('Copia non riuscita: seleziona il testo e copialo a mano.');
+      flashMeta('Copy failed: select the text and copy it manually.');
       return;
     }
-    els.copyBtn.textContent = 'Copiato ✓';
+    els.copyBtn.textContent = 'Copied ✓';
     window.clearTimeout(copyResetTimer);
     copyResetTimer = window.setTimeout(() => {
       copyResetTimer = 0;
-      els.copyBtn.textContent = 'Copia';
+      els.copyBtn.textContent = 'Copy';
     }, 1600);
   }
 
