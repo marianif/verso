@@ -1,0 +1,514 @@
+<template>
+  <style>
+    @font-face { font-family: "Verso Sans"; font-weight: 400; src: local("AvenirNext-Regular"); }
+    @font-face { font-family: "Verso Sans"; font-weight: 500; src: local("AvenirNext-Medium"); }
+    @font-face { font-family: "Verso Sans"; font-weight: 600; src: local("AvenirNext-DemiBold"); }
+    @font-face { font-family: "Verso Sans"; font-weight: 700; src: local("AvenirNext-Bold"); }
+    @font-face { font-family: "Verso Sans"; font-weight: 800; src: local("AvenirNext-Heavy"); }
+    @font-face { font-family: "Verso Serif"; font-style: italic; font-weight: 400; src: local("IowanOldStyle-Italic"); }
+    @font-face { font-family: "Verso Mono"; font-weight: 400; src: local("SFMono-Regular"); }
+    @font-face { font-family: "Verso Mono"; font-weight: 600; src: local("SFMono-Semibold"); }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0E0C0A;
+      color: #FFF7EA;
+      font-family: "Verso Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    #root div, #root span, #root svg { box-sizing: border-box; }
+    .fl-layer { position: absolute; inset: 0; }
+    .fl-w { display: inline-block; padding: 2px 4px; margin: -2px -4px; border-radius: 8px; }
+
+    /* ------------------------------------------------------------ background */
+    #fl-bg { z-index: 0; }
+    #fl-bg-base { position: absolute; inset: 0; background: linear-gradient(150deg, #181410 0%, #100D0A 46%, #090807 100%); }
+    #fl-bg-dots {
+      position: absolute; inset: 0; opacity: 0.5;
+      background-image: radial-gradient(rgba(255, 247, 234, 0.09) 1.6px, transparent 1.7px);
+      background-size: 32px 32px;
+      -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 48%, #000 18%, transparent 78%);
+      mask-image: radial-gradient(ellipse 68% 62% at 50% 48%, #000 18%, transparent 78%);
+    }
+    .fl-glow { position: absolute; border-radius: 50%; pointer-events: none; }
+    #fl-glow-a {
+      width: 1500px; height: 1500px; left: 760px; top: -640px; opacity: 0.62;
+      background: radial-gradient(closest-side, rgba(255, 90, 54, 0.34), rgba(255, 90, 54, 0.10) 46%, rgba(255, 90, 54, 0) 72%);
+    }
+    #fl-glow-b {
+      width: 1300px; height: 1300px; left: -520px; top: 470px; opacity: 0.55;
+      background: radial-gradient(closest-side, rgba(255, 190, 140, 0.15), rgba(255, 190, 140, 0) 70%);
+    }
+    #fl-bg-grain {
+      position: absolute; inset: 0; opacity: 0.55; mix-blend-mode: overlay;
+      background-image: url("assets/grain.png"); background-size: 256px 256px;
+    }
+
+    /* ------------------------------------------------------------ HUD */
+    #fl-hud { z-index: 40; pointer-events: none; }
+    #fl-hud-brand {
+      position: absolute; left: 100px; top: 68px; display: flex; align-items: center; gap: 13px;
+      font-size: 31px; font-weight: 700; letter-spacing: -0.02em; color: #FFF7EA; opacity: 0;
+    }
+    #fl-hud-brand svg { display: block; }
+    #fl-hud-steps { position: absolute; right: 100px; top: 82px; height: 28px; width: 300px; }
+    .fl-step {
+      position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap;
+      font-family: "Verso Mono", monospace; font-size: 19px; font-weight: 600;
+      letter-spacing: 0.13em; text-transform: uppercase; opacity: 0;
+    }
+    .fl-step i { width: 8px; height: 8px; border-radius: 50%; background: #FF5A36; display: block; }
+    .fl-step b { color: #FFAD96; font-weight: 600; }
+    .fl-step em { color: rgba(255, 247, 234, 0.62); font-style: normal; }
+    .fl-step span { color: rgba(255, 247, 234, 0.9); }
+
+    /* ------------------------------------------------------------ cold open */
+    #fl-cold { z-index: 30; }
+    #fl-co-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+    #fl-co-row { display: flex; align-items: center; gap: 28px; }
+    #fl-co-mark { display: block; }
+    #fl-co-word { font-size: 98px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; color: #FFF7EA; }
+    #fl-co-tag { font-family: "Verso Serif", serif; font-style: italic; font-size: 38px; line-height: 1.1; color: #FF8468; }
+
+    /* ------------------------------------------------------------ composer */
+    #fl-composer { z-index: 10; }
+    #fl-post-card {
+      position: absolute; left: 370px; top: 196px; width: 1180px; height: 462px;
+      padding: 40px 50px 28px; border-radius: 34px; background: #FFFDF8; color: #1A1713;
+      box-shadow: 0 60px 140px -50px rgba(0, 0, 0, 0.85), 0 30px 60px -30px rgba(255, 90, 54, 0.22);
+    }
+    .pc-head { display: flex; align-items: center; gap: 16px; height: 58px; }
+    .pc-avatar {
+      width: 58px; height: 58px; border-radius: 50%; background: #1A1713; color: #FFF7EA;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700;
+    }
+    .pc-who { display: flex; flex-direction: column; line-height: 1.22; }
+    .pc-who b { font-size: 27px; font-weight: 700; letter-spacing: -0.01em; }
+    .pc-who span { font-size: 20px; font-weight: 500; color: #655C52; }
+    .pc-dots { margin-left: auto; display: flex; gap: 6px; }
+    .pc-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: #C9C0B2; }
+    #fl-pc-text { position: relative; margin-top: 30px; height: 128px; }
+    #fl-it-plain, #fl-it-words, #fl-en-words {
+      position: absolute; left: 0; top: 0; right: 0;
+      font-size: 46px; line-height: 64px; font-weight: 600; letter-spacing: -0.016em; color: #1A1713;
+    }
+    #fl-it-typed { white-space: pre-wrap; }
+    #fl-it-caret {
+      display: inline-block; width: 4px; height: 46px; margin-left: 5px; border-radius: 3px;
+      background: #FF5A36; vertical-align: -7px;
+    }
+    #fl-it-words, #fl-en-words { white-space: normal; }
+    #fl-en-words .en-w { display: inline-block; }
+    .pc-foot {
+      display: flex; align-items: center; height: 79px; margin-top: 92px; padding-top: 20px;
+      border-top: 1px solid #EFE9DD;
+    }
+    .pc-icons { display: flex; align-items: center; gap: 22px; color: #655C52; }
+    .pc-icons svg { display: block; }
+    .pc-icons .pc-div { width: 1px; height: 26px; background: #E1D9CB; }
+    .pc-gif {
+      display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 7px;
+      border: 2.4px solid currentColor; border-radius: 7px; font-size: 13px; font-weight: 800; letter-spacing: 0.03em;
+    }
+    .pc-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+    #fl-pc-count { font-family: "Verso Mono", monospace; font-size: 20px; color: #5C5349; letter-spacing: -0.02em; }
+    .pc-post {
+      display: inline-flex; align-items: center; justify-content: center; height: 54px; padding: 0 32px;
+      border-radius: 999px; background: #1A1713; color: #FFF7EA; font-size: 24px; font-weight: 700; letter-spacing: -0.005em;
+    }
+    #fl-pill {
+      position: absolute; left: 600px; top: 520px; display: flex; align-items: center; gap: 13px;
+      height: 66px; padding: 0 24px 0 12px; border-radius: 999px; background: #1A1713; color: #FFF7EA;
+      box-shadow: 0 26px 50px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06); white-space: nowrap;
+    }
+    #fl-pill > svg { display: block; }
+    .fl-pill-label { font-size: 29px; font-weight: 600; letter-spacing: -0.01em; }
+    #fl-pill em { font-style: normal; font-size: 25px; font-weight: 700; letter-spacing: 0.03em; color: #FF8A6B; }
+    #fl-pill-ring { position: absolute; inset: -4px; border-radius: 999px; border: 2.5px solid #FF5A36; opacity: 0; pointer-events: none; }
+
+    /* ------------------------------------------------------------ translation card */
+    #fl-dcard { z-index: 20; }
+    #fl-dc-card {
+      position: absolute; left: 430px; top: 500px; width: 812px; height: 268px; overflow: hidden;
+      border-radius: 28px; background: #FFFDF8; color: #1A1713;
+      box-shadow: 0 50px 110px -40px rgba(0, 0, 0, 0.85), 0 20px 44px -24px rgba(0, 0, 0, 0.5);
+    }
+    .dc-head { display: flex; align-items: center; gap: 12px; height: 78px; padding: 24px 24px 10px 30px; }
+    .dc-head > svg { display: block; }
+    .dc-word { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .dc-lang {
+      display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; margin-left: 6px;
+      border: 1px solid #E8E0D2; border-radius: 999px; background: #F7F2E8; font-size: 20px; font-weight: 600; color: #1A1713;
+    }
+    .dc-lang b { color: #FF5A36; font-weight: 700; font-size: 21px; }
+    .dc-close { margin-left: auto; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: #857C6F; }
+    .dc-body { position: relative; padding: 0 32px; }
+    .dc-skel { position: absolute; left: 32px; right: 32px; top: 8px; display: flex; flex-direction: column; gap: 12px; }
+    .dc-skel i { display: block; height: 16px; border-radius: 8px; background: #EFE8DB; }
+    .dc-skel i:nth-child(1) { width: 94%; }
+    .dc-skel i:nth-child(2) { width: 76%; }
+    .dc-skel i:nth-child(3) { width: 44%; }
+    .dc-result {
+      position: absolute; left: 32px; right: 32px; top: 4px;
+      font-size: 30px; line-height: 44px; font-weight: 500; letter-spacing: -0.012em; color: #1A1713;
+    }
+    .dc-result .dc-en-w { display: inline-block; }
+    .dc-applied {
+      position: absolute; left: 32px; top: 10px; display: flex; align-items: center; gap: 14px;
+      font-size: 29px; font-weight: 600; color: #1E7A54; white-space: nowrap;
+    }
+    .dc-check {
+      width: 38px; height: 38px; border-radius: 50%; background: #DDF1E7; color: #1E7A54;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700;
+    }
+    .dc-foot {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 78px; display: flex; align-items: center;
+      padding: 0 22px 0 30px; border-top: 1px solid #EFE9DD; background: #FFFDF8;
+    }
+    .dc-meta { position: relative; flex: 1; min-width: 0; height: 24px; }
+    #fl-dc-meta-a, #fl-dc-meta-b { position: absolute; left: 0; top: 0; font-size: 18px; font-weight: 500; color: #5C5349; white-space: nowrap; }
+    #fl-dc-meta-b { opacity: 0; }
+    .dc-acts { position: absolute; right: 22px; top: 12px; display: flex; align-items: center; gap: 10px; }
+    #fl-dc-acts-b { opacity: 0; }
+    .dc-btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; height: 54px;
+      padding: 0 22px; border-radius: 16px; font-size: 21px; font-weight: 600; white-space: nowrap;
+    }
+    .dc-btn.ghost { border: 1px solid #E3DBCB; background: #FFFDF8; color: #1A1713; }
+    .dc-btn.primary { padding: 0 26px; background: #FF5A36; color: #1A1713; box-shadow: 0 12px 24px -12px rgba(255, 90, 54, 0.7); }
+    #fl-dc-ring { position: absolute; inset: -2px; border-radius: 18px; border: 2.5px solid #FF7A5C; opacity: 0; pointer-events: none; }
+    #fl-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 50px; z-index: 5; opacity: 0; }
+    #fl-cursor svg { display: block; }
+
+    /* ------------------------------------------------------------ end card */
+    #fl-end { z-index: 24; }
+    #fl-ec-ghost { position: absolute; right: -150px; bottom: -260px; width: 980px; height: 980px; color: #FFF7EA; opacity: 0; pointer-events: none; }
+    #fl-ec-ghost svg { width: 100%; height: 100%; display: block; }
+    #fl-ec-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 8px; }
+    #fl-ec-lock { display: flex; align-items: center; gap: 34px; height: 214px; }
+    #fl-ec-mark { display: block; }
+    #fl-ec-mask { overflow: hidden; padding: 14px 26px 26px 10px; margin: -14px -26px -26px -10px; }
+    #fl-ec-word {
+      display: inline-block; font-size: 216px; font-weight: 700; letter-spacing: -0.055em; line-height: 1;
+      color: #FFF7EA; white-space: nowrap; padding-bottom: 8px;
+    }
+    #fl-ec-dot { display: inline-block; margin-left: 8px; color: #FF5A36; }
+    #fl-ec-tag {
+      margin-top: 18px; font-family: "Verso Serif", serif; font-style: italic;
+      font-size: 64px; line-height: 1.1; letter-spacing: -0.01em; color: #FF8569;
+    }
+    #fl-ec-rule { width: 76px; height: 5px; border-radius: 999px; background: #FF5A36; margin-top: 38px; }
+    #fl-ec-feats {
+      display: flex; align-items: center; gap: 20px; margin-top: 32px;
+      font-size: 29px; font-weight: 500; letter-spacing: -0.005em; color: rgba(255, 247, 234, 0.84);
+    }
+    #fl-ec-feats i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #FF5A36; }
+    #fl-ec-cta { display: flex; align-items: center; gap: 28px; margin-top: 54px; }
+    #fl-ec-link {
+      display: inline-flex; align-items: center; height: 70px; padding: 0 36px; border-radius: 999px;
+      background: #FFF7EA; color: #1A1713; font-size: 30px; font-weight: 600; letter-spacing: -0.01em;
+      box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.8);
+    }
+    #fl-ec-sub { font-size: 24px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 247, 234, 0.58); }
+  </style>
+
+  <div id="root" data-composition-id="film" data-width="1920" data-height="1080">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="fl-mark" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="30" fill="#FF5A36"/>
+          <path d="M43 80 L43 101 Q43 107 48 104 L67 86 Z" fill="#FFF7EA"/>
+          <rect x="22" y="24" width="84" height="62" rx="18" fill="#FFF7EA"/>
+          <path d="M44 45 L64 70 L84 45" fill="none" stroke="#FF5A36" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="fl-mark-mono" viewBox="0 0 128 128">
+          <rect x="27" y="29" width="74" height="52" rx="16" fill="none" stroke="currentColor" stroke-width="6"/>
+          <path d="M44 80 L44 103 Q44 108 49 105 L67 84" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M47 45 L64 67 L81 45" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- background -->
+    <div id="fl-bg" class="fl-layer" aria-hidden="true" data-layout-ignore>
+      <div id="fl-bg-base"></div>
+      <div id="fl-bg-dots"></div>
+      <div id="fl-glow-a" class="fl-glow"></div>
+      <div id="fl-glow-b" class="fl-glow"></div>
+      <div id="fl-bg-grain"></div>
+    </div>
+
+    <!-- HUD -->
+    <div id="fl-hud" class="clip fl-layer" data-start="0" data-duration="10" data-track-index="4">
+      <div id="fl-hud-brand">
+        <svg width="46" height="46" viewBox="0 0 128 128" aria-hidden="true"><use href="#fl-mark"/></svg>
+        <span>verso</span>
+      </div>
+      <div id="fl-hud-steps">
+        <div class="fl-step" id="fl-step-1"><i></i><b>01</b><em>/</em><span>Select</span></div>
+        <div class="fl-step" id="fl-step-2"><i></i><b>02</b><em>/</em><span>Translate</span></div>
+        <div class="fl-step" id="fl-step-3"><i></i><b>03</b><em>/</em><span>Replace</span></div>
+      </div>
+    </div>
+
+    <!-- cold open -->
+    <div id="fl-cold" class="clip fl-layer" data-start="0" data-duration="0.95" data-track-index="3">
+      <div id="fl-co-inner">
+        <div id="fl-co-row">
+          <svg id="fl-co-mark" width="118" height="118" viewBox="0 0 128 128" aria-hidden="true"><use href="#fl-mark"/></svg>
+          <span id="fl-co-word">verso</span>
+        </div>
+        <div id="fl-co-tag">Give it another turn.</div>
+      </div>
+    </div>
+
+    <!-- composer -->
+    <div id="fl-composer" class="clip fl-layer" data-start="0.8" data-duration="6.85" data-track-index="1">
+      <div id="fl-post-card">
+        <div class="pc-head">
+          <div class="pc-avatar">you</div>
+          <div class="pc-who"><b>You</b><span>@you · now</span></div>
+          <div class="pc-dots"><i></i><i></i><i></i></div>
+        </div>
+        <div id="fl-pc-text">
+          <div id="fl-it-plain"><span id="fl-it-typed"></span><span id="fl-it-caret"></span></div>
+          <div id="fl-it-words" class="words"></div>
+          <div id="fl-en-words" class="words"></div>
+        </div>
+        <div class="pc-foot">
+          <div class="pc-icons">
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="24" height="22" rx="6"/><circle cx="10.5" cy="11.5" r="2.3"/><path d="M5 23l7-7 5 5 4-4 6 6"/></svg>
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="24" height="22" rx="6"/><path d="M12.5 11.5v7M17 11.5h4M17 15h3M17 18.5h4"/></svg>
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="15" r="12"/><path d="M9.4 17.6c1.6 2.1 3.5 3.1 5.6 3.1s4-1 5.6-3.1"/><circle cx="11" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+            <span class="pc-div"></span>
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 9v13M15 5v17M22 12v10"/></svg>
+          </div>
+          <div class="pc-right">
+            <span id="fl-pc-count">0 / 280</span>
+            <span class="pc-post">Post</span>
+          </div>
+        </div>
+      </div>
+      <div id="fl-pill">
+        <svg width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><use href="#fl-mark"/></svg>
+        <span class="fl-pill-label">Translate</span>
+        <em>→ EN</em>
+        <span id="fl-pill-ring"></span>
+      </div>
+    </div>
+
+    <!-- translation card -->
+    <div id="fl-dcard" class="clip fl-layer" data-start="3.2" data-duration="3.95" data-track-index="2">
+      <div id="fl-dc-card">
+        <div class="dc-head">
+          <svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true"><use href="#fl-mark"/></svg>
+          <span class="dc-word">verso</span>
+          <span id="fl-dc-lang" class="dc-lang"><b>→</b> English <svg width="13" height="13" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span id="fl-dc-close" class="dc-close" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 12 12"><path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="dc-body">
+          <div id="fl-dc-skel" class="dc-skel"><i></i><i></i><i></i></div>
+          <div id="fl-dc-result" class="dc-result"></div>
+          <div id="fl-dc-applied" class="dc-applied"><span id="fl-dc-check" class="dc-check">✓</span><span>Text replaced</span></div>
+        </div>
+        <div class="dc-foot">
+          <div class="dc-meta">
+            <span id="fl-dc-meta-a">Translating…</span>
+            <span id="fl-dc-meta-b">DeepSeek V4.1 Flash 1214 · Fast</span>
+          </div>
+          <div class="dc-acts" id="fl-dc-acts-a">
+            <span class="dc-btn ghost">Copy</span>
+            <span class="dc-btn primary" id="fl-dc-replace">Replace<i id="fl-dc-ring"></i></span>
+          </div>
+          <div class="dc-acts" id="fl-dc-acts-b">
+            <span class="dc-btn ghost">Copy</span>
+            <span class="dc-btn ghost">Undo</span>
+          </div>
+        </div>
+      </div>
+      <div id="fl-cursor" aria-hidden="true" data-layout-ignore>
+        <svg width="46" height="50" viewBox="0 0 46 50"><path d="M6 4 L6 38 L16.5 29.5 L23.5 44 L30 41 L23 27 L37 26.5 Z" fill="#FFFDF8" stroke="#1A1713" stroke-width="2.6" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <!-- end card -->
+    <div id="fl-end" class="clip fl-layer" data-start="7.4" data-duration="2.6" data-track-index="3">
+      <div id="fl-ec-ghost" aria-hidden="true" data-layout-ignore><svg viewBox="0 0 128 128"><use href="#fl-mark-mono"/></svg></div>
+      <div id="fl-ec-inner">
+        <div id="fl-ec-lock">
+          <svg id="fl-ec-mark" width="138" height="138" viewBox="0 0 128 128" aria-hidden="true"><use href="#fl-mark"/></svg>
+          <div id="fl-ec-mask"><span id="fl-ec-word">verso<span id="fl-ec-dot">.</span></span></div>
+        </div>
+        <div id="fl-ec-tag">Give it another turn.</div>
+        <div id="fl-ec-rule"></div>
+        <div id="fl-ec-feats">
+          <span>29 models</span><i></i><span>25 languages</span><i></i><span>Free models included</span>
+        </div>
+        <div id="fl-ec-cta">
+          <span id="fl-ec-link">github.com/marianif/verso</span>
+          <span id="fl-ec-sub">Early access · Brave &amp; Chrome</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var IT = "Finalmente posso scrivere in inglese senza copiare e incollare.";
+      var EN = "I can finally write in English without copying and pasting.";
+      var H_APPLIED = 214;
+      var root = document.getElementById("root");
+      var $ = function (id) { return document.getElementById(id); };
+
+      function makeWords(container, text, cls) {
+        container.textContent = "";
+        var parts = text.split(" ");
+        parts.forEach(function (word, i) {
+          var span = document.createElement("span");
+          span.className = "fl-w " + cls;
+          span.textContent = word;
+          container.appendChild(span);
+          if (i < parts.length - 1) container.appendChild(document.createTextNode(" "));
+        });
+      }
+
+      document.fonts.ready.then(function () {
+        makeWords($("fl-it-words"), IT, "w");
+        makeWords($("fl-en-words"), EN, "en-w");
+        makeWords($("fl-dc-result"), EN, "dc-en-w");
+
+        // Measure the last line of the Italian text and anchor pill + card to it.
+        var words = root.querySelectorAll("#fl-it-words .w");
+        var last = words[words.length - 1];
+        var lr = last.getBoundingClientRect();
+        var lineLeft = lr.left;
+        for (var i = 0; i < words.length; i++) {
+          var b = words[i].getBoundingClientRect();
+          if (Math.abs(b.bottom - lr.bottom) < 6 && b.left < lineLeft) lineLeft = b.left;
+        }
+        var pill = $("fl-pill");
+        pill.style.left = Math.round(lr.right - 66) + "px";
+        pill.style.top = Math.round(lr.bottom + 14) + "px";
+
+        var dcard = $("fl-dc-card");
+        dcard.style.left = Math.round(lineLeft - 16) + "px";
+        dcard.style.top = Math.round(lr.bottom + 26) + "px";
+
+        var rb = $("fl-dc-replace").getBoundingClientRect();
+        var target = { x: rb.left + rb.width * 0.56 - 8, y: rb.top + rb.height * 0.55 - 6 };
+        var countEl = $("fl-pc-count");
+        var typedEl = $("fl-it-typed");
+
+        var tl = gsap.timeline({ paused: true });
+
+        // Background
+        tl.fromTo("#fl-bg-dots", { opacity: 0 }, { opacity: 0.5, duration: 0.9, ease: "power2.out" }, 0.9);
+        tl.fromTo("#fl-glow-a", { opacity: 0.5 }, { opacity: 0.86, duration: 1.2, ease: "sine.inOut" }, 0.9);
+        tl.to("#fl-glow-a", { opacity: 1, duration: 1.6, ease: "sine.inOut" }, 5.4);
+        tl.to("#fl-glow-b", { opacity: 0.85, duration: 1.8, ease: "sine.inOut" }, 7.2);
+
+        // Cold open
+        tl.fromTo("#fl-co-mark", { opacity: 1, scale: 0.9, rotation: -10 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.46, ease: "back.out(2)" }, 0);
+        tl.fromTo("#fl-co-word", { opacity: 0.55, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+        tl.fromTo("#fl-co-tag", { opacity: 0.4, y: 10 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.06);
+        tl.fromTo("#fl-co-inner", { scale: 1, opacity: 1 }, { scale: 2.5, opacity: 0, duration: 0.3, ease: "power2.in" }, 0.62);
+
+        // HUD
+        tl.fromTo("#fl-hud-brand", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.92);
+        tl.to("#fl-hud-brand", { opacity: 0, x: -10, duration: 0.26, ease: "power2.in" }, 7.12);
+        tl.fromTo("#fl-step-1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 1.0);
+        tl.to("#fl-step-1", { opacity: 0, y: -8, duration: 0.2, ease: "power2.in" }, 2.96);
+        tl.fromTo("#fl-step-2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 3.16);
+        tl.to("#fl-step-2", { opacity: 0, y: -8, duration: 0.2, ease: "power2.in" }, 6.02);
+        tl.fromTo("#fl-step-3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 6.2);
+        tl.to("#fl-step-3", { opacity: 0, y: -8, duration: 0.22, ease: "power2.in" }, 7.06);
+
+        // Composer + typing
+        tl.fromTo("#fl-post-card", { opacity: 0, y: 92, scale: 0.955 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "power4.out" }, 0.84);
+        typedEl.textContent = "";
+        countEl.textContent = "0 / 280";
+        var typed = { n: 0 };
+        tl.fromTo(typed, { n: 0 }, {
+          n: IT.length, duration: 1.12, ease: "steps(42)",
+          onUpdate: function () {
+            var n = Math.max(0, Math.min(IT.length, Math.round(typed.n)));
+            typedEl.textContent = IT.slice(0, n);
+            countEl.textContent = n + " / 280";
+          }
+        }, 1.08);
+        tl.to("#fl-it-caret", { opacity: 0, duration: 0.12, ease: "power1.in" }, 2.22);
+        tl.to("#fl-it-plain", { autoAlpha: 0, duration: 0.02 }, 2.26);
+        tl.fromTo("#fl-it-words", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 2.26);
+        tl.fromTo("#fl-it-words .w", { backgroundColor: "rgba(255,90,54,0)" }, { backgroundColor: "rgba(255,90,54,0.27)", duration: 0.2, ease: "power1.out", stagger: 0.028 }, 2.32);
+
+        // Pill
+        tl.fromTo("#fl-pill", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.6)" }, 2.8);
+        tl.to("#fl-pill", { scale: 0.93, duration: 0.05, ease: "power2.in" }, 3.06);
+        tl.to("#fl-pill", { scale: 1, duration: 0.09, ease: "power2.out" }, 3.11);
+        tl.fromTo("#fl-pill-ring", { scale: 1, opacity: 0.85 }, { scale: 1.9, opacity: 0, duration: 0.42, ease: "power2.out" }, 3.06);
+        tl.to("#fl-pill", { opacity: 0, y: -8, scale: 0.9, duration: 0.16, ease: "power2.in" }, 3.24);
+
+        // Translation card
+        tl.fromTo("#fl-dc-card", { opacity: 0, y: 48, scale: 0.955 }, { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: "power4.out" }, 3.28);
+        tl.fromTo("#fl-dc-skel i", { opacity: 0.55 }, { opacity: 1, duration: 0.16, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.03 }, 3.3);
+        tl.to("#fl-dc-skel", { opacity: 0, duration: 0.12, ease: "power1.in" }, 3.56);
+        tl.to("#fl-dc-meta-a", { opacity: 0, duration: 0.12 }, 3.58);
+        tl.fromTo("#fl-dc-meta-b", { opacity: 0 }, { opacity: 1, duration: 0.16 }, 3.62);
+        tl.fromTo("#fl-dc-result .dc-en-w", { opacity: 0, y: 7 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", stagger: 0.032 }, 3.62);
+        tl.fromTo("#fl-dc-acts-a", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 4.4);
+
+        // Replace cue: pulse + cursor
+        tl.fromTo("#fl-dc-ring", { opacity: 0, scale: 0.9 }, { opacity: 0.9, scale: 1.25, duration: 0.2, ease: "power2.out" }, 5.48);
+        tl.to("#fl-dc-ring", { opacity: 0, scale: 1.7, duration: 0.3, ease: "power2.out" }, 5.68);
+        tl.fromTo("#fl-dc-replace", { scale: 1 }, { scale: 1.045, duration: 0.18, ease: "sine.inOut", yoyo: true, repeat: 1 }, 5.5);
+        tl.fromTo("#fl-cursor", { opacity: 0, x: target.x + 250, y: target.y + 130 }, { opacity: 1, duration: 0.14, ease: "power1.out" }, 5.38);
+        tl.to("#fl-cursor", { x: target.x, y: target.y, duration: 0.44, ease: "power3.inOut" }, 5.4);
+        tl.to("#fl-cursor", { scale: 0.8, duration: 0.07, ease: "power2.in" }, 5.95);
+        tl.to("#fl-cursor", { scale: 1, duration: 0.16, ease: "back.out(3)" }, 6.02);
+        tl.to("#fl-cursor", { x: target.x + 190, y: target.y + 150, opacity: 0, duration: 0.4, ease: "power2.in" }, 6.24);
+
+        // Click Replace -> state change
+        tl.to("#fl-dc-replace", { scale: 0.93, duration: 0.06, ease: "power2.in" }, 5.96);
+        tl.to("#fl-dc-replace", { scale: 1, duration: 0.14, ease: "back.out(2.4)" }, 6.03);
+        tl.to(["#fl-dc-result", "#fl-dc-acts-a", "#fl-dc-lang", "#fl-dc-close"], { opacity: 0, duration: 0.12, ease: "power1.in" }, 6.02);
+        tl.to("#fl-dc-card", { height: H_APPLIED, duration: 0.34, ease: "power3.inOut" }, 6.03);
+        tl.fromTo("#fl-dc-applied", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 6.12);
+        tl.fromTo("#fl-dc-check", { scale: 0.3 }, { scale: 1, duration: 0.32, ease: "back.out(2.6)" }, 6.12);
+        tl.fromTo("#fl-dc-acts-b", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 6.16);
+
+        // Post text: Italian out, English in
+        tl.to("#fl-it-words .w", { opacity: 0, y: -14, duration: 0.16, ease: "power2.in", stagger: 0.007 }, 6.02);
+        tl.fromTo("#fl-en-words", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 6.24);
+        tl.fromTo("#fl-en-words .en-w", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", stagger: 0.022 }, 6.24);
+        var countProxy = { v: IT.length };
+        tl.fromTo(countProxy, { v: IT.length }, {
+          v: EN.length, duration: 0.34, ease: "none",
+          onUpdate: function () { countEl.textContent = Math.round(countProxy.v) + " / 280"; }
+        }, 6.24);
+
+        // Exits
+        tl.to("#fl-dc-card", { opacity: 0, y: 42, scale: 0.965, duration: 0.38, ease: "power2.in" }, 6.74);
+        tl.to("#fl-post-card", { opacity: 0, y: -36, scale: 0.945, duration: 0.46, ease: "power2.inOut" }, 6.98);
+
+        // End card
+        tl.fromTo("#fl-ec-ghost", { opacity: 0, rotation: -14, scale: 0.9 }, { opacity: 0.06, rotation: 4, scale: 1.06, duration: 2.5, ease: "none" }, 7.4);
+        tl.fromTo("#fl-ec-mark", { opacity: 0, scale: 0.3, rotation: -32 }, { opacity: 1, scale: 1, rotation: -5, duration: 0.55, ease: "back.out(1.9)" }, 7.52);
+        tl.fromTo("#fl-ec-word", { y: 320 }, { y: 0, duration: 0.6, ease: "power4.out" }, 7.62);
+        tl.fromTo("#fl-ec-dot", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.8)" }, 7.96);
+        tl.fromTo("#fl-ec-tag", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.44, ease: "power3.out" }, 8.0);
+        tl.fromTo("#fl-ec-rule", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 8.2);
+        tl.fromTo("#fl-ec-feats", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.3);
+        tl.fromTo("#fl-ec-link", { opacity: 0, y: 26, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.8)" }, 8.46);
+        tl.fromTo("#fl-ec-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 8.6);
+        tl.fromTo("#fl-ec-inner", { scale: 1 }, { scale: 1.012, duration: 2.5, ease: "none", transformOrigin: "50% 50%" }, 7.45);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["film"] = tl;
+        tl.seek(0);
+      });
+    })();
+  </script>
+</template>

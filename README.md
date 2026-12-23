@@ -32,6 +32,10 @@ Triggers, states and replace rules: [`docs/01-usage.md`](docs/01-usage.md). Sett
 
 v0.1.0 is verified (spec 0001). Planned next increments, listed as `pending` rows in [`specs/README.md`](specs/README.md): **OpenAI** (0002) and **Claude** (0003) provider compatibility, then **Chrome Web Store** publication (0004, waiting on the developer account fee).
 
+## Launch film
+
+A 10-second launch film for X lives in [`launch/`](launch): [`launch/verso-launch-10s.mp4`](launch/verso-launch-10s.mp4) (1920×1080, 60 fps, silent) with its HyperFrames source, storyboard and poster.
+
 ## License
 
 MIT — Copyright (c) 2026 Federica Mariani. See [`LICENSE`](LICENSE).
