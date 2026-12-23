@@ -4,18 +4,20 @@ Owner: the HTTP integration with the translation provider done by `extension/bac
 
 ## Provider (v0.1)
 
-- **OpenCode Go only**, OpenAI-compatible Chat Completions API: base URL `https://opencode.ai/inference/go/openai/v1`; the only host permission is `https://opencode.ai/*`.
+- **OpenAI-compatible Chat Completions only**, on two base URLs of the same host: OpenCode Go `https://opencode.ai/inference/go/openai/v1` (`API_BASE`) and OpenCode Zen `https://opencode.ai/inference/openai/v1` (`ZEN_BASE`, used only for its free models). The only host permission is `https://opencode.ai/*`. Each catalog entry carries its own `baseUrl` and the request goes to that base URL.
 - Every request is made by the background service worker; content scripts and the popup never call the network and never see the API key.
 - Required headers on translation: `Authorization: Bearer {apiKey}`, `Content-Type: application/json`, `x-opencode-session: {sessionId}`. The session header is mandatory on Go: without it the endpoint answers `MissingSessionID`. Catalog requests send `Authorization` and `Accept: application/json`.
 - Requests are aborted through an `AbortController` when the content port disconnects (card closed, page changed). No client-side timeout.
 
 ## Catalog
 
-`GET {API_BASE}/models` → keep entries that declare `api["chat-completions"]`; normalize to `{ id, name, efforts, featured }` where `efforts = capabilities.reasoning.supported ? capabilities.reasoning.effort : []` and `featured = !!go.featured`. At v0.1 this yields 21 of 41 catalog entries (DeepSeek V4.1 Flash/Fast/Pro, GLM 5.3/5.3-Flash/5.4/5.3-Fast, Kimi K3/K3.1 Pro/K3.1 Pro Fast/K3.2 Flash, MiMo V2.6 Flash/Pro, MiniMax M3.1 Flash/M4, Step 5, HY4/HY4 flash, Beam Contributor, LongCat 2.5, Iceman Contributor Free). GPT-6 Luna (Responses API) and Claude models (Messages API) are filtered out in v0.1.
+`GET {API_BASE}/models` → keep entries that declare `api["chat-completions"]`; normalize to `{ id, name, efforts, featured }` where `efforts = capabilities.reasoning.supported ? capabilities.reasoning.effort : []` and `featured = !!go.featured`. At v0.1 this yields 21 Go models: DeepSeek V4.1 Flash/Fast/Pro, GLM 5.3/5.3-Flash/5.4/5.3-Fast, Kimi K3/K3.1 Pro/K3.1 Pro Fast/K3.2 Flash, MiMo V2.6 Flash/Pro, MiniMax M3.1 Flash/M4, Step 5, HY4/HY4 flash, Beam Contributor, LongCat 2.5, Iceman Contributor Free (10 of these 21 are paid per-use; `iceman-contributor-free` and `beam-contributor` have price 0 and count as free).
+
+**Free OpenCode Zen models.** A second, best-effort `GET {ZEN_BASE}/models` keeps entries that declare `api["chat-completions"]` and have input price 0; at v0.1 these 8 models are merged after the Go ones by id: `deepseek-v4.1-flash-free`, `mimo-v2.6-flash-free`, `big-pickle`, `iceman-free`, `nemotron-3.5-super-vl-free`, `nemotron-3.5-lightning-free`, `hy4-flash-free`, `flint-v1.1-free`. The result is 29 models, 10 marked `free`. A Zen request failure is ignored and leaves the Go catalog intact. Models on other APIs stay out in v0.1: GPT-6 Luna and other Responses-only models, responses-only free models (`subq-savant-1.4-free`, `muse-ember-1.1-free`), Claude and other Messages models.
 
 ## Translation request
 
-`POST {API_BASE}/chat/completions`
+`POST {model.baseUrl}/chat/completions` — Go models use `API_BASE`, free Zen models use `ZEN_BASE`; both accept the same OpenCode key and the same headers.
 
 ```json
 {
@@ -43,7 +45,7 @@ Owner: the HTTP integration with the translation provider done by `extension/bac
 
 ## Errors
 
-Background `VersoError` codes sent to the card: `NO_KEY`, `EMPTY`, `TOO_LONG`, `AUTH`, `BILLING`, `RATE`, `API`, `NETWORK`, `EMPTY_OUTPUT`, `CATALOG`; unexpected exceptions become `UNKNOWN`. Content-side codes `Connection interrupted` / `Extension unavailable` cover port disconnect or a failed `connect` (error titles in [`01-usage.md`](01-usage.md)).
+Background `VersoError` codes sent to the card: `NO_KEY`, `EMPTY`, `TOO_LONG`, `AUTH`, `BILLING`, `RATE`, `FREE_LIMIT`, `API`, `NETWORK`, `EMPTY_OUTPUT`, `CATALOG`; unexpected exceptions become `UNKNOWN`. Content-side codes `Connection interrupted` / `Extension unavailable` cover port disconnect or a failed `connect` (error titles in [`01-usage.md`](01-usage.md)).
 
 | Condition | Code | User-facing message (from background) | Retry allowed |
 |---|---|---|---|
@@ -51,6 +53,7 @@ Background `VersoError` codes sent to the card: `NO_KEY`, `EMPTY`, `TOO_LONG`, `
 | HTTP 401 / 403 | `AUTH` | Invalid or unauthorized API key. Check it in Verso settings. | yes |
 | HTTP 402 | `BILLING` | OpenCode Go credit exhausted. Check your plan. | yes |
 | HTTP 429 | `RATE` | Too many requests or rate limit reached. Try again in a few seconds. | yes |
+| Free Zen model limit reached (`FreeUsageLimitError` in the error body) | `FREE_LIMIT` | Free model limit reached. Pick an OpenCode Go model or try again later. | yes |
 | HTTP 404 | `API` | Model not available on OpenCode Go. Pick another one in settings. | yes |
 | Other HTTP error | `API` | Model error ({status}). {detail, max 180 chars} | yes |
 | Fetch failure | `NETWORK` | Connection failed. Check your network and try again. | yes |
@@ -64,7 +67,7 @@ Catalog refresh failures reuse the same code mapping (AUTH marks the key invalid
 
 Recorded requirement (23 Dec 2026): Verso must be compatible with **OpenAI** and **Anthropic Claude** as well. These are pending increments in the [specs index](../specs/README.md), with no design decided yet beyond being direct providers alongside OpenCode Go:
 
-- **0002 — OpenAI provider:** add a direct OpenAI provider (its own API key, model/effort selection, models currently reachable only through the Responses API such as GPT-6 Luna). Provider boundary to be introduced in `background.js`; details are decided in that spec.
+- **0002 — OpenAI provider:** add a direct OpenAI provider (its own API key, model/effort selection, models currently reachable only through the Responses API such as GPT-6 Luna). The per-model `baseUrl` and the shared catalog/request code in `background.js` are the starting point; details are decided in that spec.
 - **0003 — Claude provider:** add a direct Anthropic Claude provider (Messages API), with the same provider-selection surface.
 
 Until those specs start, v0.1 remains OpenCode Go chat-completions only.

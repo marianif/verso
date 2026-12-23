@@ -92,9 +92,21 @@
             </button>
           </span>
         </div>
-        <div class="select-wrap">
-          <select id="model-select" aria-label="Model"></select>
-          <svg class="sel-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 L6 7.75 L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="combo" id="model-combo">
+          <button type="button" class="combo-trigger" id="model-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="model-listbox" aria-label="Model">
+            <span class="combo-value" id="model-value">DeepSeek V4.1 Flash 1214</span>
+            <span class="free-tag" id="model-free-tag" hidden>Free</span>
+            <svg class="combo-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 L6 7.75 L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="combo-panel" id="model-panel" hidden>
+            <div class="combo-search">
+              <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 9 L12.4 12.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <input id="model-search" type="text" placeholder="Search models…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="model-listbox" aria-autocomplete="list" aria-label="Search models">
+              <button type="button" class="combo-clear" id="model-search-clear" aria-label="Clear search" hidden>✕</button>
+            </div>
+            <div class="combo-list" id="model-listbox" role="listbox" aria-label="Models"></div>
+            <p class="combo-empty" id="model-empty" hidden>No models match your search.</p>
+          </div>
         </div>
         <p class="fine" id="catalog-msg"></p>
         <div id="effort-wrap" hidden>

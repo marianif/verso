@@ -18,7 +18,7 @@ Writing in a second language on the web means copying text out to a translator a
 
 ## Scope
 
-- **In now (v0.1, spec 0001):** selection pill, shortcut and context menu; streaming translation card; in-place replace with undo on input, textarea and contenteditable fields; copy-only on static text; per-card target-language switch; 25 target languages with English default; 21 OpenCode Go chat-completions models with per-model effort; live catalog with a built-in fallback; onboarding and settings popup with local API-key storage.
+- **In now (v0.1, spec 0001):** selection pill, shortcut and context menu; streaming translation card; in-place replace with undo on input, textarea and contenteditable fields; copy-only on static text; per-card target-language switch; 25 target languages with English default; 29 models with per-model effort — the 21 chat-completions models of OpenCode Go plus 8 free OpenCode Zen models (10 free in all), picked from a searchable dropdown; live catalog with a built-in fallback; onboarding and settings popup with local API-key storage.
 - **Not now:** direct OpenAI and Anthropic Claude providers (pending rows 0002 and 0003 in [`specs/README.md`](specs/README.md)); Chrome Web Store publication (pending row 0004, waiting on the developer-account fee); translation history, tone presets and extra shortcuts (ideas only). Integration contracts live in [`docs/04-api.md`](docs/04-api.md); build and distribution in [`docs/05-build.md`](docs/05-build.md).
 
 ## Principles
@@ -33,12 +33,12 @@ Writing in a second language on the web means copying text out to a translator a
 
 - Selecting text and pressing ⌥⇧T (or clicking the pill) streams a translation into the card, and Replace rewrites the exact selected range.
 - On a contenteditable field and a textarea the original text is restored by Undo.
-- The popup loads the live OpenCode Go catalog (21 chat-completions models at v0.1) and the effort row matches the selected model.
+- The popup loads the live catalog (29 models at v0.1, 10 of them free) and the effort row matches the selected model.
 - No API key appears in page DOM or in any request other than to the configured provider.
 
 ## Constraints and risks
 
-- **Provider coupling.** v0.1 speaks only the OpenCode Go OpenAI-compatible chat-completions API; models exposed through other APIs are filtered out (21 of 41 catalog entries at v0.1). Pending specs 0002 (OpenAI) and 0003 (Claude) address this.
+- **Provider coupling.** v0.1 speaks only OpenAI-compatible chat-completions: the OpenCode Go models and the free OpenCode Zen models. Entries exposed through other APIs (Responses, Messages, …) are filtered out (29 of 159 catalog entries at v0.1), and free models can hit a per-account usage limit (shown as Free limit reached). Pending specs 0002 (OpenAI) and 0003 (Claude) address the paid providers.
 - **Site editors.** Replacement relies on `document.execCommand('insertText')` for contenteditable fields and `setRangeText` for inputs; editors that block synthetic input fall back to Copy.
 - **Key handling.** The user's OpenCode Go key is a paid-plan credential: stored in the browser only, never logged, never bundled.
 - **Chrome Web Store.** Verso needs the user's own API key, so a public listing requires reviewer test credentials; publication is pending row 0004 and waits on the developer-account fee.

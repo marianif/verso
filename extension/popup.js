@@ -3,7 +3,7 @@
   'use strict';
 
   const S = globalThis.VersoShared;
-  const { LANGUAGES, FALLBACK_MODELS, DEFAULT_SETTINGS, EFFORT_LABELS, EFFORT_HINTS } = S;
+  const { LANGUAGES, FALLBACK_MODELS, DEFAULT_SETTINGS, EFFORT_LABELS, EFFORT_HINTS, CATALOG_VERSION } = S;
   const COPY_COMMAND = 'jq -r \'.\"opencode-go\".key\' ~/.local/share/opencode/auth.json | pbcopy';
   const REFRESH_TTL_MS = 12 * 60 * 60 * 1000;
 
@@ -14,9 +14,10 @@
   let refreshing = false;
   let authError = false;
   let catalogNote = null;
+  const combo = { open: false, query: '', activeId: null, flat: [] };
 
   function fallbackCatalog() {
-    return { models: FALLBACK_MODELS.slice(), fetchedAt: 0, source: 'fallback' };
+    return { version: CATALOG_VERSION, models: FALLBACK_MODELS.slice(), fetchedAt: 0, source: 'fallback' };
   }
 
   /* ---------------------------------------------------------------- views */
@@ -107,23 +108,14 @@
   }
 
   function renderModels() {
-    const select = $('model-select');
     const models = catalog.models;
-    select.innerHTML = '';
-    models.forEach((model) => {
-      const option = document.createElement('option');
-      option.value = model.id;
-      option.textContent = model.name;
-      select.appendChild(option);
-    });
-    if (!models.some((m) => m.id === settings.model)) {
-      const option = document.createElement('option');
-      option.value = settings.model;
-      option.textContent = settings.model + ' (not in catalog)';
-      select.appendChild(option);
-    }
-    select.value = settings.model;
+    const entry = models.find((m) => m.id === settings.model);
+    $('model-value').textContent = entry ? entry.name : settings.model + ' (not in catalog)';
+    $('model-free-tag').hidden = !(entry && entry.free);
+    $('model-trigger').title = entry ? entry.name : settings.model;
     $('model-count').textContent = models.length + (models.length === 1 ? ' model' : ' models');
+
+    if (combo.open) renderModelOptions();
 
     const msg = $('catalog-msg');
     if (catalogNote) {
@@ -136,6 +128,125 @@
       msg.textContent = settings.model + ' · ' + when;
       msg.className = 'fine';
     }
+  }
+
+  /* ---------------------------------------------------------------- model combobox */
+
+  function filteredModels() {
+    const q = combo.query.trim().toLowerCase();
+    const all = catalog.models.filter((m) => !q || (m.name + ' ' + m.id).toLowerCase().includes(q));
+    return { free: all.filter((m) => m.free), paid: all.filter((m) => !m.free) };
+  }
+
+  function renderModelOptions() {
+    const list = $('model-listbox');
+    const groups = filteredModels();
+    const flat = [];
+    list.innerHTML = '';
+
+    [['Free', groups.free], ['OpenCode Go', groups.paid]].forEach(([label, items]) => {
+      if (!items.length) return;
+      const head = document.createElement('div');
+      head.className = 'combo-group';
+      head.textContent = label;
+      const count = document.createElement('span');
+      count.className = 'group-count';
+      count.textContent = String(items.length);
+      head.appendChild(count);
+      list.appendChild(head);
+
+      items.forEach((m) => {
+        flat.push(m);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'combo-option';
+        btn.id = 'model-opt-' + flat.length;
+        btn.dataset.model = m.id;
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', m.id === settings.model ? 'true' : 'false');
+        const name = document.createElement('span');
+        name.className = 'co-name';
+        name.textContent = m.name;
+        const check = document.createElement('span');
+        check.className = 'co-check';
+        check.textContent = '✓';
+        btn.append(name, check);
+        list.appendChild(btn);
+      });
+    });
+
+    combo.flat = flat;
+    if (!flat.some((m) => m.id === combo.activeId)) {
+      const selected = flat.find((m) => m.id === settings.model);
+      combo.activeId = selected ? selected.id : (flat[0] ? flat[0].id : null);
+    }
+    list.hidden = flat.length === 0;
+    $('model-empty').hidden = flat.length > 0;
+    syncComboActive();
+  }
+
+  function syncComboActive() {
+    const search = $('model-search');
+    const options = $('model-listbox').querySelectorAll('.combo-option');
+    options.forEach((opt) => {
+      const active = opt.dataset.model === combo.activeId;
+      opt.classList.toggle('active', active);
+      if (active) {
+        search.setAttribute('aria-activedescendant', opt.id);
+        opt.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    if (!combo.activeId) search.removeAttribute('aria-activedescendant');
+  }
+
+  function openModelCombo() {
+    combo.open = true;
+    combo.query = '';
+    combo.activeId = settings.model;
+    $('model-search').value = '';
+    $('model-search-clear').hidden = true;
+    $('model-panel').hidden = false;
+    $('model-trigger').setAttribute('aria-expanded', 'true');
+    renderModelOptions();
+    $('model-search').focus();
+  }
+
+  function closeModelCombo(focusTrigger) {
+    if (!combo.open) return;
+    combo.open = false;
+    $('model-panel').hidden = true;
+    $('model-trigger').setAttribute('aria-expanded', 'false');
+    $('model-search').removeAttribute('aria-activedescendant');
+    if (focusTrigger) $('model-trigger').focus();
+  }
+
+  function moveComboActive(delta) {
+    const len = combo.flat.length;
+    if (!len) return;
+    let index = combo.flat.findIndex((m) => m.id === combo.activeId);
+    if (index === -1) index = delta > 0 ? -1 : len;
+    combo.activeId = combo.flat[(index + delta + len) % len].id;
+    syncComboActive();
+  }
+
+  function onModelSearchInput() {
+    combo.query = $('model-search').value;
+    $('model-search-clear').hidden = !combo.query;
+    combo.activeId = null;
+    renderModelOptions();
+  }
+
+  async function selectModel(id) {
+    closeModelCombo(true);
+    if (!id || id === settings.model) return;
+    settings.model = id;
+    const entry = catalog.models.find((m) => m.id === id);
+    const efforts = entry ? entry.efforts : [];
+    if (!efforts.length) settings.effort = '';
+    else if (!efforts.includes(settings.effort)) settings.effort = defaultEffort(efforts);
+    await saveSettings();
+    renderModels();
+    renderEffort();
   }
 
   function renderEffort() {
@@ -345,18 +456,6 @@
 
   /* ---------------------------------------------------------------- settings handlers */
 
-  async function onModelChange() {
-    const select = $('model-select');
-    settings.model = select.value;
-    const entry = catalog.models.find((m) => m.id === settings.model);
-    const efforts = entry ? entry.efforts : [];
-    if (!efforts.length) settings.effort = '';
-    else if (!efforts.includes(settings.effort)) settings.effort = defaultEffort(efforts);
-    await saveSettings();
-    renderModels();
-    renderEffort();
-  }
-
   async function onKeySave() {
     const key = $('key-input').value.trim();
     if (!key) {
@@ -412,7 +511,59 @@
       await saveSettings();
     });
 
-    $('model-select').addEventListener('change', onModelChange);
+    $('model-trigger').addEventListener('click', () => {
+      if (combo.open) closeModelCombo(false);
+      else openModelCombo();
+    });
+    $('model-trigger').addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!combo.open) openModelCombo();
+      } else if (e.key === 'Escape' && combo.open) {
+        e.preventDefault();
+        closeModelCombo(true);
+      }
+    });
+    $('model-search').addEventListener('input', onModelSearchInput);
+    $('model-search-clear').addEventListener('click', () => {
+      $('model-search').value = '';
+      onModelSearchInput();
+      $('model-search').focus();
+    });
+    $('model-search').addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        moveComboActive(1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        moveComboActive(-1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (combo.activeId) selectModel(combo.activeId);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModelCombo(true);
+      } else if (e.key === 'Tab') {
+        closeModelCombo(false);
+      }
+    });
+    $('model-listbox').addEventListener('click', (e) => {
+      const opt = e.target && e.target.closest ? e.target.closest('.combo-option') : null;
+      if (opt) selectModel(opt.dataset.model);
+    });
+    $('model-listbox').addEventListener('mousemove', (e) => {
+      const opt = e.target && e.target.closest ? e.target.closest('.combo-option') : null;
+      if (opt && opt.dataset.model !== combo.activeId) {
+        combo.activeId = opt.dataset.model;
+        syncComboActive();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!combo.open) return;
+      const root = $('model-combo');
+      if (root && !root.contains(e.target)) closeModelCombo(false);
+    });
 
     $('effort-group').addEventListener('click', async (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('button[data-effort]') : null;
@@ -446,7 +597,7 @@
       store = {};
     }
     settings = Object.assign({}, DEFAULT_SETTINGS, store.settings || {});
-    catalog = (store.catalog && Array.isArray(store.catalog.models) && store.catalog.models.length)
+    catalog = (store.catalog && store.catalog.version === CATALOG_VERSION && Array.isArray(store.catalog.models) && store.catalog.models.length)
       ? store.catalog
       : fallbackCatalog();
 

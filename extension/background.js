@@ -6,13 +6,15 @@ importScripts('shared.js');
 
 const {
   API_BASE,
+  ZEN_BASE,
+  CATALOG_VERSION,
   MAX_TEXT,
   LANGUAGES,
   FALLBACK_MODELS,
   DEFAULT_SETTINGS,
   effortLabel,
   resolveEffort,
-  modelName
+  modelInfo
 } = globalThis.VersoShared;
 
 const SETTINGS_KEY = 'settings';
@@ -43,13 +45,16 @@ async function saveSettings(patch) {
 async function getCatalog() {
   const stored = await chrome.storage.local.get(CATALOG_KEY);
   const catalog = stored[CATALOG_KEY];
-  if (catalog && Array.isArray(catalog.models) && catalog.models.length) return catalog;
-  return { models: FALLBACK_MODELS, fetchedAt: 0, source: 'fallback' };
+  if (catalog && catalog.version === CATALOG_VERSION && Array.isArray(catalog.models) && catalog.models.length) return catalog;
+  return { version: CATALOG_VERSION, models: FALLBACK_MODELS, fetchedAt: 0, source: 'fallback' };
 }
 
 /* ---------------------------------------------------------------- errors */
 
 function describeHttpError(status, serverMessage) {
+  if (/FreeUsageLimitError|free usage limit/i.test(String(serverMessage || ''))) {
+    return new VersoError('FREE_LIMIT', 'Free model limit reached. Pick an OpenCode Go model or try again later.');
+  }
   if (status === 401 || status === 403) {
     return new VersoError('AUTH', 'Invalid or unauthorized API key. Check it in Verso settings.');
   }
@@ -83,21 +88,39 @@ async function readErrorBody(response) {
 
 /* ---------------------------------------------------------------- catalog */
 
-function normalizeModel(m) {
+function isFreeEntry(m) {
+  const input = m && m.cost && m.cost.text && m.cost.text.input;
+  const price = typeof input === 'number' ? input : (input && input.price);
+  return price === 0;
+}
+
+function baseUrlOf(m, fallback) {
+  try {
+    const raw = (m && m.api && m.api['chat-completions'] && m.api['chat-completions'].base_url) || fallback;
+    const url = new URL(raw);
+    if (url.protocol === 'https:' && url.hostname === 'opencode.ai') {
+      return (url.origin + url.pathname).replace(/\/+$/, '');
+    }
+  } catch (_) { /* fall through */ }
+  return fallback;
+}
+
+function normalizeModel(m, fallbackBaseUrl) {
   const reasoning = (m.capabilities && m.capabilities.reasoning) || {};
   return {
     id: m.id,
     name: m.name || m.id,
     efforts: reasoning.supported && Array.isArray(reasoning.effort) ? reasoning.effort.slice() : [],
-    featured: !!(m.go && m.go.featured)
+    featured: !!(m.go && m.go.featured),
+    free: isFreeEntry(m),
+    baseUrl: baseUrlOf(m, fallbackBaseUrl)
   };
 }
 
-async function fetchCatalog(settings) {
-  if (!settings.apiKey) throw new VersoError('NO_KEY', 'Missing API key. Open Verso settings (extension icon) and paste it.');
+async function fetchCatalogEntries(settings, baseUrl) {
   let response;
   try {
-    response = await fetch(API_BASE + '/models', {
+    response = await fetch(baseUrl + '/models', {
       headers: {
         Authorization: 'Bearer ' + settings.apiKey,
         Accept: 'application/json'
@@ -110,12 +133,34 @@ async function fetchCatalog(settings) {
     throw describeHttpError(response.status, await readErrorBody(response));
   }
   const data = await response.json().catch(() => null);
-  const raw = data && Array.isArray(data.data) ? data.data : [];
-  const models = raw
+  return data && Array.isArray(data.data) ? data.data : [];
+}
+
+async function fetchCatalog(settings) {
+  if (!settings.apiKey) throw new VersoError('NO_KEY', 'Missing API key. Open Verso settings (extension icon) and paste it.');
+
+  // OpenCode Go: every chat-completions model of the plan.
+  const goRaw = await fetchCatalogEntries(settings, API_BASE);
+  const models = goRaw
     .filter((m) => m && m.id && m.api && m.api['chat-completions'])
-    .map(normalizeModel);
+    .map((m) => normalizeModel(m, API_BASE));
+
+  // OpenCode Zen free models: chat-completions entries with price 0. Best effort,
+  // a failure here must not hide the Go catalog.
+  try {
+    const zenRaw = await fetchCatalogEntries(settings, ZEN_BASE);
+    const seen = new Set(models.map((m) => m.id));
+    zenRaw
+      .filter((m) => m && m.id && m.api && m.api['chat-completions'] && isFreeEntry(m))
+      .forEach((m) => {
+        if (seen.has(m.id)) return;
+        seen.add(m.id);
+        models.push(normalizeModel(m, ZEN_BASE));
+      });
+  } catch (_) { /* keep the Go models */ }
+
   if (!models.length) throw new VersoError('CATALOG', 'The model catalog is empty.');
-  return { models, fetchedAt: Date.now(), source: 'live' };
+  return { version: CATALOG_VERSION, models, fetchedAt: Date.now(), source: 'live' };
 }
 
 async function refreshCatalog({ force = false } = {}) {
@@ -188,6 +233,9 @@ async function runTranslation(port, request, signal) {
   const lang = LANGUAGES.find((l) => l.code === request.targetLang) || LANGUAGES[0];
   const model = request.model || settings.model || DEFAULT_SETTINGS.model;
   const catalog = await getCatalog();
+  const info = modelInfo(model, catalog);
+  const baseUrl = (info && info.baseUrl) || API_BASE;
+  const modelLabel = (info && info.name ? info.name : model) + (info && info.free ? ' · Free' : '');
   const effort = resolveEffort(model, request.effort || settings.effort, catalog);
 
   const payload = {
@@ -205,7 +253,7 @@ async function runTranslation(port, request, signal) {
 
   let response;
   try {
-    response = await fetch(API_BASE + '/chat/completions', {
+    response = await fetch(baseUrl + '/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -226,7 +274,7 @@ async function runTranslation(port, request, signal) {
 
   safePost(port, {
     type: 'start',
-    modelName: modelName(model, catalog),
+    modelName: modelLabel,
     effortLabel: effort ? effortLabel(effort) : ''
   });
 
@@ -285,7 +333,7 @@ async function runTranslation(port, request, signal) {
     throw new VersoError('EMPTY_OUTPUT', 'The model returned no text. Try again or pick another model.');
   }
 
-  safePost(port, { type: 'done', text: full, modelName: modelName(model, catalog), effortLabel: effort ? effortLabel(effort) : '' });
+  safePost(port, { type: 'done', text: full, modelName: modelLabel, effortLabel: effort ? effortLabel(effort) : '' });
 }
 
 function handleTranslationError(port, err) {

@@ -359,6 +359,7 @@
       case 'NO_KEY': return 'Missing API key';
       case 'AUTH': return 'Invalid key';
       case 'RATE': return 'Too many requests';
+      case 'FREE_LIMIT': return 'Free limit reached';
       case 'TOO_LONG': return 'Text too long';
       case 'NETWORK': return 'No connection';
       case 'BILLING': return 'Credit exhausted';

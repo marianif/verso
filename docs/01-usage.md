@@ -72,6 +72,6 @@ loading (skeleton, meta "Translating…")
 | Buttons | `Copy`, `Replace`, `Undo`, `Retry` |
 | Applied | `Text replaced` |
 | Copied feedback | `Copied ✓` |
-| Error titles | `Missing API key`, `Invalid key`, `Too many requests`, `Text too long`, `No connection`, `Credit exhausted`, `No translation`, `No text`, `Translation failed` (default), `Connection interrupted`, `Extension unavailable` |
+| Error titles | `Missing API key`, `Invalid key`, `Too many requests`, `Free limit reached`, `Text too long`, `No connection`, `Credit exhausted`, `No translation`, `No text`, `Translation failed` (default), `Connection interrupted`, `Extension unavailable` |
 
 Error codes and their server messages are owned by [`04-api.md`](04-api.md); the error titles above are mapped in the content script.

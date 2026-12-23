@@ -24,16 +24,20 @@ Stored under `chrome.storage.local` key `catalog`:
 
 ```json
 {
-  "models": [{ "id": "deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash 1214", "efforts": ["low", "high", "max"], "featured": true }],
+  "version": 2,
+  "models": [{ "id": "deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash 1214", "efforts": ["low", "high", "max"], "featured": true, "free": false, "baseUrl": "https://opencode.ai/inference/go/openai/v1" }],
   "fetchedAt": 1798036952000,
   "source": "live"
 }
 ```
 
-- `source` is `live` after a successful `GET /models` or `fallback` when no cache exists.
+- Each model entry carries `id`, `name`, `efforts`, `featured`, `free` (true when the provider price is 0) and `baseUrl` (the model's chat-completions base URL, always on `https://opencode.ai`).
+- Sources merged by id, Go first: the OpenCode Go catalog (`API_BASE`: 21 chat-completions models, 2 free — `iceman-contributor-free`, `beam-contributor`) and the free chat-completions models of OpenCode Zen (`ZEN_BASE`: 8 free — `deepseek-v4.1-flash-free`, `mimo-v2.6-flash-free`, `big-pickle`, `iceman-free`, `nemotron-3.5-super-vl-free`, `nemotron-3.5-lightning-free`, `hy4-flash-free`, `flint-v1.1-free`). 29 models, 10 free.
+- `version` equals `CATALOG_VERSION` (2). A cached catalog with another version is ignored: the background falls back to `FALLBACK_MODELS` and the popup refreshes live.
+- `source` is `live` after a successful refresh or `fallback` when no valid cache exists.
 - TTL: 12 hours (`CATALOG_TTL_MS`); the popup refreshes when the cached live catalog is older, and the refresh button always forces a fetch.
-- Fallback: `FALLBACK_MODELS` in `shared.js`, a snapshot of the 21 chat-completions models (id, name, efforts, featured) used before the first refresh or when the network fails.
-- Refresh failure keeps the existing catalog; error codes `AUTH` flag the saved key as invalid in the popup.
+- Fallback: `FALLBACK_MODELS` in `shared.js`, a snapshot of the same 29 models with the same fields, used before the first refresh or when the network fails.
+- Refresh failure keeps the existing catalog; error codes `AUTH` flag the saved key as invalid in the popup. A Zen failure never hides the Go catalog.
 
 ## Effort resolution
 

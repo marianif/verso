@@ -131,7 +131,7 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
 .hand-note svg { flex: none; margin-top: 2px; }
 
 /* ---- popup mock (same skin as extension/popup.css) ---- */
-.popup-mock { width: 360px; max-width: 100%; overflow: hidden; border: 1px solid rgba(26, 23, 19, 0.10); border-radius: 18px; background: var(--panel); color: var(--ink); font-family: var(--font); font-size: 13.5px; line-height: 1.45; box-shadow: 0 34px 70px -32px rgba(26, 23, 19, 0.5), 0 8px 22px rgba(26, 23, 19, 0.08); }
+.popup-mock { width: 360px; max-width: 100%; overflow: visible; border: 1px solid rgba(26, 23, 19, 0.10); border-radius: 18px; background: var(--panel); color: var(--ink); font-family: var(--font); font-size: 13.5px; line-height: 1.45; box-shadow: 0 34px 70px -32px rgba(26, 23, 19, 0.5), 0 8px 22px rgba(26, 23, 19, 0.08); }
 .popup-mock button, .popup-mock select, .popup-mock input { font-family: inherit; }
 .pp-mark { display: block; flex: none; border-radius: 23.5%; }
 .pp-word { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
@@ -195,7 +195,54 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
 .pp-key-row { display: flex; gap: 6px; }
 .pp-key-row .pp-input { height: 36px; }
 .pp-small { flex: none; height: 36px; padding: 0 13px; border: 0; border-radius: 10px; background: var(--ink); color: #FFF7EA; font-size: 12px; font-weight: 600; opacity: 0.3; }
-.pp-foot { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px 10px; border-top: 1px solid #EDE6D9; background: #F5EFE4; font-size: 10.5px; color: #9A9082; }
+.pp-foot { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px 10px; border-top: 1px solid #EDE6D9; border-radius: 0 0 17px 17px; background: #F5EFE4; font-size: 10.5px; color: #9A9082; }
+
+
+/* ---- preview mock model combobox ---- */
+.pp-combo { position: relative; }
+.pp-combo-trigger {
+  display: flex; align-items: center; gap: 7px; width: 100%; height: 38px; padding: 0 12px;
+  border: 1px solid #E3DAC9; border-radius: 11px; background: var(--paper); color: var(--ink);
+  font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; transition: border-color 0.15s ease;
+}
+.pp-combo-trigger:hover { border-color: #D5C9B5; }
+.pp-combo-trigger:focus-visible, .pp-combo-trigger[aria-expanded="true"] { outline: 2px solid var(--coral); outline-offset: 1px; }
+.pp-combo-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-combo-chev { flex: none; color: var(--muted); transition: transform 0.15s ease; }
+.pp-combo-trigger[aria-expanded="true"] .pp-combo-chev { transform: rotate(180deg); }
+.pp-free-tag {
+  flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px;
+  background: var(--green-soft); color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+}
+.pp-combo-panel {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0;
+  display: flex; flex-direction: column; max-height: 296px; overflow: hidden;
+  border: 1px solid rgba(26, 23, 19, 0.12); border-radius: 13px; background: var(--paper);
+  box-shadow: 0 22px 46px -16px rgba(26, 23, 19, 0.4), 0 6px 14px rgba(26, 23, 19, 0.07);
+}
+.pp-combo-search { flex: none; display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.pp-combo-search > svg { flex: none; color: var(--muted); }
+.pp-combo-search input { flex: 1; min-width: 0; height: 28px; padding: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--font); font-size: 13px; }
+.pp-combo-search input::placeholder { color: #A99F90; }
+.pp-combo-search input:focus { outline: none; }
+.pp-combo-search:focus-within { box-shadow: inset 0 -2px 0 var(--coral); }
+.pp-combo-clear { flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: #F3EDE2; color: var(--muted); font-size: 11px; line-height: 1; cursor: pointer; }
+.pp-combo-clear:hover { color: var(--ink); }
+.pp-combo-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 5px; }
+.pp-combo-group { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 8px 4px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pp-combo-group .group-count { font-size: 10px; font-weight: 600; letter-spacing: 0; color: #A0968A; }
+.pp-combo-option {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 8px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--ink);
+  font-family: var(--font); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer;
+}
+.pp-combo-option .co-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-combo-option .co-check { flex: none; width: 13px; color: var(--coral-dark); font-size: 12px; font-weight: 700; visibility: hidden; }
+.pp-combo-option[aria-selected="true"] { font-weight: 600; }
+.pp-combo-option[aria-selected="true"] .co-check { visibility: visible; }
+.pp-combo-option.active { background: #F5EFE3; }
+.pp-combo-option[aria-selected="true"].active { background: #FFE9E1; }
+.pp-combo-empty { margin: 0; padding: 16px 12px; font-size: 12px; color: var(--muted); text-align: center; }
 
 /* ================================================================ demo */
 .demo-shell { overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: var(--paper); box-shadow: 0 32px 64px -42px rgba(26, 23, 19, 0.4); }
@@ -401,7 +448,7 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
         <a class="btn-line" href="#identita">Name and logo</a>
       </div>
       <ul class="hero-facts">
-        <li><b>21</b>OpenCode Go models</li>
+        <li><b>29</b>models · Go + Free</li>
         <li><b>25</b>languages · English default</li>
         <li><b>⌥ ⇧ T</b>translate on the fly</li>
       </ul>
@@ -540,9 +587,21 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
                   <span class="pp-icon-btn" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M13.2 8a5.2 5.2 0 1 1-1.52-3.68M13.2 2.6v2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                 </span>
               </div>
-              <div class="pp-sel-wrap">
-                <select id="pp-model" class="pp-select" aria-label="Model"></select>
-                <svg class="pp-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 L6 7.75 L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div class="pp-combo" id="pp-combo">
+                <button type="button" class="pp-combo-trigger" id="pp-model-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="pp-model-listbox" aria-label="Model">
+                  <span class="pp-combo-value" id="pp-model-value">DeepSeek V4.1 Flash 1214</span>
+                  <span class="pp-free-tag" id="pp-model-free" hidden>Free</span>
+                  <svg class="pp-combo-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 L6 7.75 L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="pp-combo-panel" id="pp-model-panel" hidden>
+                  <div class="pp-combo-search">
+                    <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 9 L12.4 12.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    <input id="pp-model-search" type="text" placeholder="Search models…" autocomplete="off" spellcheck="false" aria-label="Search models">
+                    <button type="button" class="pp-combo-clear" id="pp-model-clear" aria-label="Clear search" hidden>✕</button>
+                  </div>
+                  <div class="pp-combo-list" id="pp-model-listbox" role="listbox" aria-label="Models"></div>
+                  <p class="pp-combo-empty" id="pp-model-empty" hidden>No models match your search.</p>
+                </div>
               </div>
               <p class="pp-fine" id="pp-catalog-msg"></p>
               <div id="pp-effort-wrap">
@@ -580,7 +639,7 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
         <p class="notes-lead">The panel you open from the Verso icon. Everything you need, in the order you look for it.</p>
         <ul class="feature-list">
           <li><span class="fi">01</span><div><b>Target language.</b> English by default, 25 languages to choose from. You can also switch it on the fly from the chip at the top of the translation card.</div></li>
-          <li><span class="fi">02</span><div><b>Model and effort.</b> The 21 chat-completions models of OpenCode Go, with the effort each one exposes: DeepSeek V4.1 Flash goes from Fast to Max, Kimi K3 only has Max, MiMo has none and the row disappears.</div></li>
+          <li><span class="fi">02</span><div><b>Model and effort, searchable.</b> 29 models in a custom dropdown with search: the OpenCode Go catalog plus the free ones (10 in all, grouped under Free). Each model shows only the effort it supports: DeepSeek V4.1 Flash goes from Fast to Max, Kimi K3 only has Max, MiMo has none and the row disappears.</div></li>
           <li><span class="fi">03</span><div><b>The pill can be turned off.</b> If it gets in the way while you read, switch it off: the shortcut <span class="kbd-inline">⌥ ⇧ T</span> and the context menu remain.</div></li>
           <li><span class="fi">04</span><div><b>Local key, no middlemen.</b> The OpenCode Go key lives in <code>chrome.storage.local</code> and the content script never sees it: it only talks to the service worker.</div></li>
         </ul>
@@ -771,27 +830,35 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
   ];
 
   var MODELS = [
-    { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash 1214', efforts: ['low', 'high', 'max'] },
-    { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', efforts: ['high', 'max'] },
-    { id: 'glm-5.3', name: 'GLM-5.3', efforts: ['low', 'high', 'max'] },
-    { id: 'glm-5.3-flash', name: 'GLM-5.3-Flash', efforts: ['low', 'high', 'max'] },
-    { id: 'kimi-k3', name: 'Kimi K3', efforts: ['max'] },
-    { id: 'mimo-v2.6-flash', name: 'MiMo-V2.6-Flash', efforts: [] },
-    { id: 'mimo-v2.6-pro', name: 'MiMo-V2.6-Pro', efforts: [] },
-    { id: 'minimax-m3.1-flash', name: 'MiniMax M3.1 Flash', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
-    { id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', efforts: ['low', 'high', 'max'] },
-    { id: 'iceman-contributor-free', name: 'Iceman Contributor Free', efforts: [] },
-    { id: 'hy4', name: 'Hy4', efforts: ['none', 'high'] },
-    { id: 'longcat-2.5', name: 'LongCat-2.5', efforts: [] },
-    { id: 'step-5', name: 'Step 5', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
-    { id: 'hy4-flash', name: 'Hy4 flash', efforts: ['none', 'high'] },
-    { id: 'beam-contributor', name: 'Beam Contributor', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
-    { id: 'glm-5.4', name: 'GLM-5.4', efforts: ['low', 'high', 'max'] },
-    { id: 'minimax-m4', name: 'MiniMax M4', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
-    { id: 'deepseek-v4.1-flash-fast', name: 'DeepSeek V4.1 Flash 1214 Fast', efforts: ['low', 'high', 'max'] },
-    { id: 'glm-5.3-fast', name: 'GLM-5.3 Fast', efforts: ['low', 'high', 'max'] },
-    { id: 'kimi-k3.1-pro-fast', name: 'Kimi K3.1 Pro Fast', efforts: ['low', 'high', 'max'] },
-    { id: 'kimi-k3.2-flash', name: 'Kimi K3.2 Flash', efforts: ['low', 'high', 'max'] }
+    { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash 1214', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', efforts: ['high', 'max'], free: false },
+    { id: 'glm-5.3', name: 'GLM-5.3', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'glm-5.3-flash', name: 'GLM-5.3-Flash', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'kimi-k3', name: 'Kimi K3', efforts: ['max'], free: false },
+    { id: 'mimo-v2.6-flash', name: 'MiMo-V2.6-Flash', efforts: [], free: false },
+    { id: 'mimo-v2.6-pro', name: 'MiMo-V2.6-Pro', efforts: [], free: false },
+    { id: 'minimax-m3.1-flash', name: 'MiniMax M3.1 Flash', efforts: ['low', 'medium', 'high', 'xhigh', 'max'], free: false },
+    { id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'iceman-contributor-free', name: 'Iceman Contributor Free', efforts: [], free: true },
+    { id: 'hy4', name: 'Hy4', efforts: ['none', 'high'], free: false },
+    { id: 'longcat-2.5', name: 'LongCat-2.5', efforts: [], free: false },
+    { id: 'step-5', name: 'Step 5', efforts: ['low', 'medium', 'high', 'xhigh', 'max'], free: false },
+    { id: 'hy4-flash', name: 'Hy4 flash', efforts: ['none', 'high'], free: false },
+    { id: 'beam-contributor', name: 'Beam Contributor', efforts: ['low', 'medium', 'high', 'xhigh', 'max'], free: true },
+    { id: 'glm-5.4', name: 'GLM-5.4', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'minimax-m4', name: 'MiniMax M4', efforts: ['low', 'medium', 'high', 'xhigh', 'max'], free: false },
+    { id: 'deepseek-v4.1-flash-fast', name: 'DeepSeek V4.1 Flash 1214 Fast', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'glm-5.3-fast', name: 'GLM-5.3 Fast', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'kimi-k3.1-pro-fast', name: 'Kimi K3.1 Pro Fast', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'kimi-k3.2-flash', name: 'Kimi K3.2 Flash', efforts: ['low', 'high', 'max'], free: false },
+    { id: 'deepseek-v4.1-flash-free', name: 'DeepSeek V4.1 Flash 1214 Free', efforts: ['low', 'high', 'max'], free: true },
+    { id: 'mimo-v2.6-flash-free', name: 'MiMo-V2.6-Flash Free', efforts: [], free: true },
+    { id: 'big-pickle', name: 'Big Pickle', efforts: [], free: true },
+    { id: 'iceman-free', name: 'Iceman Free', efforts: [], free: true },
+    { id: 'nemotron-3.5-super-vl-free', name: 'Nemotron 3.5 Super VL Free', efforts: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'], free: true },
+    { id: 'nemotron-3.5-lightning-free', name: 'Nemotron 3.5 Lightning Free', efforts: [], free: true },
+    { id: 'hy4-flash-free', name: 'Hy4 flash Free', efforts: ['none', 'high'], free: true },
+    { id: 'flint-v1.1-free', name: 'Flint 1.1 Free', efforts: [], free: true }
   ];
 
   var EFFORT_LABELS = { none: 'Off', minimal: 'Minimal', low: 'Fast', medium: 'Balanced', high: 'Precise', xhigh: 'Thorough', max: 'Max' };
@@ -806,9 +873,10 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
   };
 
   var ppLang = $('pp-lang');
-  var ppModel = $('pp-model');
   var ppEffort = $('pp-effort');
   var effort = 'low';
+  var ppModelId = 'deepseek-v4.1-flash';
+  var combo = { open: false, query: '', activeId: null, flat: [] };
 
   LANGS.forEach(function (lang) {
     var opt = document.createElement('option');
@@ -816,13 +884,12 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
     opt.textContent = lang.label === lang.native ? lang.label : lang.label + ' · ' + lang.native;
     ppLang.appendChild(opt);
   });
-  MODELS.forEach(function (model) {
-    var opt = document.createElement('option');
-    opt.value = model.id;
-    opt.textContent = model.name;
-    ppModel.appendChild(opt);
-  });
   $('pp-model-count').textContent = MODELS.length + ' models';
+
+  function modelById(id) {
+    for (var i = 0; i < MODELS.length; i += 1) if (MODELS[i].id === id) return MODELS[i];
+    return null;
+  }
 
   function defaultEffort(efforts) {
     for (var i = 0; i < ['low', 'medium', 'high'].length; i += 1) {
@@ -832,8 +899,7 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
   }
 
   function renderEffort() {
-    var model = null;
-    for (var i = 0; i < MODELS.length; i += 1) if (MODELS[i].id === ppModel.value) model = MODELS[i];
+    var model = modelById(ppModelId);
     var efforts = model ? model.efforts : [];
     $('pp-effort-wrap').hidden = efforts.length === 0;
     if (efforts.indexOf(effort) === -1) effort = defaultEffort(efforts);
@@ -849,14 +915,172 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
       ppEffort.appendChild(btn);
     });
     $('pp-effort-hint').textContent = efforts.length ? (EFFORT_HINTS[effort] || '') : '';
-    $('pp-catalog-msg').textContent = ppModel.value + ' · catalog updated just now';
+    $('pp-catalog-msg').textContent = ppModelId + ' · catalog updated just now';
   }
 
-  ppModel.addEventListener('change', function () {
-    var model = null;
-    for (var i = 0; i < MODELS.length; i += 1) if (MODELS[i].id === ppModel.value) model = MODELS[i];
-    effort = defaultEffort(model ? model.efforts : []);
+  function renderTrigger() {
+    var entry = modelById(ppModelId);
+    $('pp-model-value').textContent = entry ? entry.name : ppModelId;
+    $('pp-model-free').hidden = !(entry && entry.free);
+    $('pp-model-trigger').title = entry ? entry.name : ppModelId;
+  }
+
+  function renderOptions() {
+    var list = $('pp-model-listbox');
+    var q = combo.query.trim().toLowerCase();
+    var all = MODELS.filter(function (m) { return !q || (m.name + ' ' + m.id).toLowerCase().indexOf(q) !== -1; });
+    var groups = [['Free', all.filter(function (m) { return m.free; })], ['OpenCode Go', all.filter(function (m) { return !m.free; })]];
+    var flat = [];
+    list.innerHTML = '';
+    groups.forEach(function (pair) {
+      var label = pair[0];
+      var items = pair[1];
+      if (!items.length) return;
+      var head = document.createElement('div');
+      head.className = 'pp-combo-group';
+      head.appendChild(document.createTextNode(label));
+      var count = document.createElement('span');
+      count.className = 'group-count';
+      count.textContent = String(items.length);
+      head.appendChild(count);
+      list.appendChild(head);
+      items.forEach(function (m) {
+        flat.push(m);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pp-combo-option';
+        btn.id = 'pp-model-opt-' + flat.length;
+        btn.dataset.model = m.id;
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', m.id === ppModelId ? 'true' : 'false');
+        var name = document.createElement('span');
+        name.className = 'co-name';
+        name.textContent = m.name;
+        var check = document.createElement('span');
+        check.className = 'co-check';
+        check.textContent = '✓';
+        btn.appendChild(name);
+        btn.appendChild(check);
+        list.appendChild(btn);
+      });
+    });
+    combo.flat = flat;
+    if (!flat.some(function (m) { return m.id === combo.activeId; })) {
+      var selected = flat.filter(function (m) { return m.id === ppModelId; })[0];
+      combo.activeId = selected ? selected.id : (flat[0] ? flat[0].id : null);
+    }
+    list.hidden = flat.length === 0;
+    $('pp-model-empty').hidden = flat.length > 0;
+    syncActive();
+  }
+
+  function syncActive() {
+    var search = $('pp-model-search');
+    var options = $('pp-model-listbox').querySelectorAll('.pp-combo-option');
+    for (var i = 0; i < options.length; i += 1) {
+      var opt = options[i];
+      var active = opt.dataset.model === combo.activeId;
+      opt.classList.toggle('active', active);
+      if (active) {
+        search.setAttribute('aria-activedescendant', opt.id);
+        if (typeof opt.scrollIntoView === 'function') opt.scrollIntoView({ block: 'nearest' });
+      }
+    }
+    if (!combo.activeId) search.removeAttribute('aria-activedescendant');
+  }
+
+  function openCombo() {
+    combo.open = true;
+    combo.query = '';
+    combo.activeId = ppModelId;
+    $('pp-model-search').value = '';
+    $('pp-model-clear').hidden = true;
+    $('pp-model-panel').hidden = false;
+    $('pp-model-trigger').setAttribute('aria-expanded', 'true');
+    renderOptions();
+    $('pp-model-search').focus();
+  }
+
+  function closeCombo(focusTrigger) {
+    if (!combo.open) return;
+    combo.open = false;
+    $('pp-model-panel').hidden = true;
+    $('pp-model-trigger').setAttribute('aria-expanded', 'false');
+    $('pp-model-search').removeAttribute('aria-activedescendant');
+    if (focusTrigger) $('pp-model-trigger').focus();
+  }
+
+  function moveActive(delta) {
+    var len = combo.flat.length;
+    if (!len) return;
+    var index = -1;
+    for (var i = 0; i < len; i += 1) if (combo.flat[i].id === combo.activeId) index = i;
+    if (index === -1) index = delta > 0 ? -1 : len;
+    combo.activeId = combo.flat[(index + delta + len) % len].id;
+    syncActive();
+  }
+
+  function chooseModel(id) {
+    closeCombo(true);
+    if (!id || id === ppModelId) return;
+    ppModelId = id;
+    var model = modelById(id);
+    var efforts = model ? model.efforts : [];
+    if (!efforts.length) effort = '';
+    else if (efforts.indexOf(effort) === -1) effort = defaultEffort(efforts);
+    renderTrigger();
     renderEffort();
+  }
+
+  $('pp-model-trigger').addEventListener('click', function () {
+    if (combo.open) closeCombo(false);
+    else openCombo();
+  });
+  $('pp-model-trigger').addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!combo.open) openCombo();
+    } else if (event.key === 'Escape' && combo.open) {
+      event.preventDefault();
+      closeCombo(true);
+    }
+  });
+  $('pp-model-search').addEventListener('input', function () {
+    combo.query = $('pp-model-search').value;
+    $('pp-model-clear').hidden = !combo.query;
+    combo.activeId = null;
+    renderOptions();
+  });
+  $('pp-model-clear').addEventListener('click', function () {
+    $('pp-model-search').value = '';
+    combo.query = '';
+    $('pp-model-clear').hidden = true;
+    combo.activeId = null;
+    renderOptions();
+    $('pp-model-search').focus();
+  });
+  $('pp-model-search').addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowDown') { event.preventDefault(); moveActive(1); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); moveActive(-1); }
+    else if (event.key === 'Enter') { event.preventDefault(); if (combo.activeId) chooseModel(combo.activeId); }
+    else if (event.key === 'Escape') { event.preventDefault(); closeCombo(true); }
+    else if (event.key === 'Tab') { closeCombo(false); }
+  });
+  $('pp-model-listbox').addEventListener('click', function (event) {
+    var opt = event.target && event.target.closest ? event.target.closest('.pp-combo-option') : null;
+    if (opt) chooseModel(opt.dataset.model);
+  });
+  $('pp-model-listbox').addEventListener('mousemove', function (event) {
+    var opt = event.target && event.target.closest ? event.target.closest('.pp-combo-option') : null;
+    if (opt && opt.dataset.model !== combo.activeId) {
+      combo.activeId = opt.dataset.model;
+      syncActive();
+    }
+  });
+  document.addEventListener('click', function (event) {
+    if (!combo.open) return;
+    var root = $('pp-combo');
+    if (root && !root.contains(event.target)) closeCombo(false);
   });
 
   ppEffort.addEventListener('click', function (event) {
@@ -866,6 +1090,7 @@ svg.mark { display: block; border-radius: 23.5%; flex: none; }
     renderEffort();
   });
 
+  renderTrigger();
   renderEffort();
 
   function showPpView(view) {
