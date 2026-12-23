@@ -37,6 +37,14 @@ loading (skeleton, meta "Translating…")
 - `Copy` uses `navigator.clipboard.writeText`, then a hidden-textarea `execCommand('copy')` fallback; the button reads `Copied ✓` for 1.6 s, or meta flashes a manual-copy hint on failure.
 - Translation text longer than the result area scrolls inside the card; the page behind is never modified until `Replace`.
 
+## Anchoring (pill and card)
+
+- The pill and the card anchor to the **text caret at the selection's moving end** (`window.getSelection().focusNode/focusOffset`), not to `range.getBoundingClientRect()`: contenteditable editors such as Draft.js on X can report whole-block rects for a select-all range, which pushed the pill far from the text.
+- If the focus boundary is an element offset, the nearest visible text position inside it is resolved first; the caret rect comes from a collapsed range at that text position. Fallbacks in order: range end, range start, the last visible line rect of the range.
+- Pill geometry: horizontally `caretX − min(45% of pill width, 64 px)`, 8 px under the caret line, clamped to the viewport (flips above the line when there is no room below).
+- Card geometry: anchored to the text line that hosts the caret (its left edge, clamped to the viewport); inputs and textareas anchor to the field's box instead.
+- Heavy leaf/selection rects are ignored for anchoring; the selection text itself and the replace/undo range are unchanged.
+
 ## Replace and undo rules
 
 **Contenteditable** (composer editors, rich text):

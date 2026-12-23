@@ -235,6 +235,73 @@
     return null;
   }
 
+  function isVisibleTextNode(node) {
+    const parent = node.parentElement;
+    if (!parent) return false;
+    if (typeof parent.getClientRects === 'function' && parent.getClientRects().length === 0) return false;
+    return true;
+  }
+
+  function firstTextIn(node) {
+    if (!node) return null;
+    if (node.nodeType === 3) return node.data.length && isVisibleTextNode(node) ? node : null;
+    if (node.nodeType !== 1 && node.nodeType !== 11) return null;
+    const kids = node.childNodes;
+    for (let i = 0; i < kids.length; i += 1) {
+      const found = firstTextIn(kids[i]);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function lastTextIn(node) {
+    if (!node) return null;
+    if (node.nodeType === 3) return node.data.length && isVisibleTextNode(node) ? node : null;
+    if (node.nodeType !== 1 && node.nodeType !== 11) return null;
+    const kids = node.childNodes;
+    for (let i = kids.length - 1; i >= 0; i -= 1) {
+      const found = lastTextIn(kids[i]);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  /** Resolve a DOM boundary point (element, offset) to the neighbouring text position. */
+  function resolveTextPosition(container, offset) {
+    if (!container) return null;
+    if (container.nodeType === 3) return { node: container, offset: clamp(offset, 0, container.data.length) };
+    if (container.nodeType !== 1) return null;
+    const children = container.childNodes;
+    const index = clamp(offset, 0, children.length);
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const previous = lastTextIn(children[i]);
+      if (previous) return { node: previous, offset: previous.data.length };
+    }
+    for (let i = index; i < children.length; i += 1) {
+      const next = firstTextIn(children[i]);
+      if (next) return { node: next, offset: 0 };
+    }
+    return null;
+  }
+
+  /** Caret rectangle at a selection boundary, or null when it cannot be measured. */
+  function caretRectAt(container, offset) {
+    try {
+      const point = resolveTextPosition(container, offset);
+      if (!point) return null;
+      const r = document.createRange();
+      r.setStart(point.node, point.offset);
+      r.collapse(true);
+      const list = r.getClientRects();
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        if (list[i].height > 0) return list[i];
+      }
+      const b = r.getBoundingClientRect();
+      if (b.height > 0) return b;
+    } catch (_) { /* ignore */ }
+    return null;
+  }
+
   function captureSelection() {
     try {
       const active = document.activeElement;
@@ -264,11 +331,45 @@
       const text = sel.toString();
       if (!text.trim()) return null;
       const range = sel.getRangeAt(0);
-      const rects = range.getClientRects();
-      const rect = range.getBoundingClientRect();
-      if ((!rect || (rect.width === 0 && rect.height === 0)) && (!rects || !rects.length)) return null;
 
-      const last = rects && rects.length ? rects[rects.length - 1] : rect;
+      const lineRects = [];
+      const rawRects = range.getClientRects();
+      for (let i = 0; i < rawRects.length; i += 1) {
+        const r = rawRects[i];
+        if (r.width > 0 && r.height > 0) lineRects.push(r);
+      }
+
+      // Anchor at the caret where the selection ends (the moving end), never at the
+      // bounding box: editors like Draft.js (X) can report whole-block rects for a
+      // select-all range, which used to push the pill far away from the text.
+      let caret = caretRectAt(sel.focusNode, sel.focusOffset);
+      if (!caret) caret = caretRectAt(range.endContainer, range.endOffset);
+      if (!caret) caret = caretRectAt(range.startContainer, range.startOffset);
+      if (!caret) {
+        if (!lineRects.length) return null;
+        caret = lineRects[lineRects.length - 1];
+      }
+
+      // The text line hosting the caret is the card anchor (its left edge places the card).
+      let line = null;
+      for (let i = 0; i < lineRects.length; i += 1) {
+        const r = lineRects[i];
+        if (caret.top < r.bottom + 2 && caret.bottom > r.top - 2 && caret.left >= r.left - 2 && caret.left <= r.right + 2) {
+          line = r;
+        }
+      }
+      if (!line) {
+        for (let i = 0; i < lineRects.length; i += 1) {
+          if (Math.abs(lineRects[i].bottom - caret.bottom) <= 2) line = lineRects[i];
+        }
+      }
+      if (!line) line = caret;
+
+      const anchorLeft = Math.min(line.left, caret.left);
+      const anchorRight = Math.max(line.right, caret.left);
+      const anchorTop = Math.min(line.top, caret.top);
+      const anchorBottom = Math.max(line.bottom, caret.bottom);
+
       const container = range.commonAncestorContainer;
       const startEl = container.nodeType === 1 ? container : container.parentElement;
       const editable = findEditable(startEl);
@@ -280,14 +381,14 @@
         range: range.cloneRange(),
         replaceable: !!editable,
         rect: {
-          left: rect.left,
-          top: rect.top,
-          right: Math.max(rect.right, last.right),
-          bottom: rect.bottom,
-          width: rect.width,
-          height: rect.height
+          left: anchorLeft,
+          top: anchorTop,
+          right: anchorRight,
+          bottom: anchorBottom,
+          width: Math.max(1, anchorRight - anchorLeft),
+          height: Math.max(1, anchorBottom - anchorTop)
         },
-        endRect: { left: last.left, top: last.top, right: last.right, bottom: last.bottom, width: last.width, height: last.height }
+        endRect: { left: caret.left, top: caret.top, right: caret.left, bottom: caret.bottom, width: 0, height: caret.height }
       };
     } catch (_) {
       return null;
