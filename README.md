@@ -1,34 +1,37 @@
-# Verso — Traduci e sostituisci
+# Verso — Translate & Replace
 
-> Dagli un altro verso.
+> Give it another turn.
 
-**Translate selected text with your own LLM and replace it in place.** Chromium MV3 extension for Brave and Chrome.
+**Select text on any page, translate it with your own LLM, and replace it in place.** A Chromium Manifest V3 extension for Brave and Chrome.
 
-Verso è l'estensione che selezioni un testo, tocchi «Traduci» e lo ritrovi tradotto nella lingua che vuoi — al posto giusto, senza copiare e incollare. Nasce per scrivere post in inglese partendo dall'italiano, ma funziona su qualsiasi testo selezionato.
+Verso translates the text you select into the language you choose and puts it right where the original was — no copy-paste. It is built for people who draft in one language and publish in another, and it works on any selected text: posts, emails, messages, documents.
 
-- **Anteprima (logo, popup, demo):** apri [`preview.html`](preview.html) nel browser (file unico, nessuna rete).
-- **Estensione da caricare:** cartella `extension/`.
-- **Documentazione:** [`PRODUCT.md`](PRODUCT.md) per prodotto e principi, [`docs/README.md`](docs/README.md) per i fatti tecnici, [`specs/README.md`](specs/README.md) per lo stato degli incrementi.
+- **Preview (logo, popup, demo):** open [`preview.html`](preview.html) in a browser (single file, no network).
+- **Extension to load:** the `extension/` folder.
+- **Docs:** [`PRODUCT.md`](PRODUCT.md) for product and principles, [`docs/README.md`](docs/README.md) for technical truth, [`specs/README.md`](specs/README.md) for increment status.
 
-## Installazione in Brave
+## Install in Brave
 
-1. Apri `brave://extensions`, attiva **Modalità sviluppatore**, clicca **Carica estensione non pacchettizzata** e scegli la cartella `extension/`.
-2. Clicca l'icona di **Verso** e incolla la chiave di OpenCode Go. Dal Terminale: `jq -r '."opencode-go".key' ~/.local/share/opencode/auth.json | pbcopy`.
-3. La chiave resta solo in `chrome.storage.local` del browser.
+Verso is **not on the Chrome Web Store yet** (publication is pending row 0004, waiting on the developer account). Load it unpacked:
 
-## Uso in breve
+1. Open `brave://extensions`, turn on **Developer mode** (top right), click **Load unpacked** and choose the `extension/` folder of this repository.
+2. Click the **Verso** icon in the toolbar, then paste your OpenCode Go API key. From a Terminal you can copy it with:
+   `jq -r '."opencode-go".key' ~/.local/share/opencode/auth.json | pbcopy`
+3. The key is stored only in `chrome.storage.local` of your browser. Nothing else leaves the browser except the selected text sent to OpenCode Go when you ask for a translation.
 
-- **Pillola**: seleziona un testo, accanto compare **Traduci → EN**, clic.
-- **Scorciatoia**: `⌥⇧T` (modificabile da `brave://extensions/shortcuts`).
-- **Menu contestuale**: tasto destro sulla selezione → *Traduci con Verso*.
-- **Card**: la traduzione arriva in streaming; **Sostituisci** riscrive il testo dov'è, **Annulla** ripristina l'originale, **Copia** lo mette negli appunti. Il chip lingua cambia lingua al volo; Esc o un clic fuori chiudono.
+## Usage in short
 
-Trigger, stati e regole di sostituzione: [`docs/01-usage.md`](docs/01-usage.md). Impostazioni (lingua, pillola, modelli, impegno, chiave, scorciatoia): [`docs/03-ui.md`](docs/03-ui.md) e [`docs/02-model.md`](docs/02-model.md). API e prompt: [`docs/04-api.md`](docs/04-api.md). Build, verifiche e distribuzione: [`docs/05-build.md`](docs/05-build.md).
+- **Pill:** select some text and click **Translate → EN** next to it.
+- **Shortcut:** `⌥⇧T` (change it in `brave://extensions/shortcuts`).
+- **Context menu:** right-click a selection → *Translate with Verso*.
+- **Card:** the translation streams in; **Replace** rewrites the text in place, **Undo** restores the original, **Copy** puts it on the clipboard. The language chip switches target language on the fly; Esc or clicking outside closes the card.
 
-## Stato e prossimi passi
+Triggers, states and replace rules: [`docs/01-usage.md`](docs/01-usage.md). Settings (language, pill, models, effort, key, shortcut): [`docs/03-ui.md`](docs/03-ui.md) and [`docs/02-model.md`](docs/02-model.md). API and prompt: [`docs/04-api.md`](docs/04-api.md). Build, checks and distribution: [`docs/05-build.md`](docs/05-build.md).
 
-v0.1.0 è verificata (spec 0001). In programma, come righe `pending` in [`specs/README.md`](specs/README.md): compatibilità con **OpenAI** (0002) e **Claude** (0003), pubblicazione sullo **Chrome Web Store** (0004, in attesa dell'account sviluppatore).
+## Status and next steps
 
-## Licenza
+v0.1.0 is verified (spec 0001). Planned next increments, listed as `pending` rows in [`specs/README.md`](specs/README.md): **OpenAI** (0002) and **Claude** (0003) provider compatibility, then **Chrome Web Store** publication (0004, waiting on the developer account fee).
 
-MIT — Copyright (c) 2026 Federica Mariani. Vedi [`LICENSE`](LICENSE).
+## License
+
+MIT — Copyright (c) 2026 Federica Mariani. See [`LICENSE`](LICENSE).

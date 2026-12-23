@@ -54,6 +54,6 @@ LICENSE                    MIT, Copyright (c) 2026 Federica Mariani
 
 ## Distribution
 
-- **GitHub:** public repository `marianif/verso`, MIT (Copyright (c) 2026 Federica Mariani). Repo description and topics are English; README is the Italian landing page.
+- **GitHub:** public repository `marianif/verso`, MIT (Copyright (c) 2026 Federica Mariani). Repo description, topics, README and all repository content are in English.
 - **Chrome Web Store (pending row 0004, not started as of 23 Dec 2026):** blocked on the one-time developer registration fee and account setup (Google account with 2-step verification, DSA non-trader declaration). Required when it starts: clean zip built from `extension/` only (`verso-0.1.0.zip`), store icon 128 px, at least one 1280×800 screenshot, short description ≤132 characters, single-purpose and permission justifications (`<all_urls>` content script + `https://opencode.ai/*`), privacy-policy URL (disclose that selected text is sent to OpenCode Go and the key is stored locally), and a reviewer test API key in the review notes or an Unlisted listing. After store install the extension id changes, so the API key must be pasted again.
 - **Planned providers:** OpenAI and Claude compatibility are pending rows 0002/0003; store copy must list providers accurately once they ship (see [`04-api.md`](04-api.md)).

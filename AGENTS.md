@@ -3,7 +3,7 @@
 Project notes for coding agents working in this repository.
 
 - Product: **Verso**, a Chromium MV3 translation extension for Brave/Chrome. BYOK OpenCode Go, default target English. Version lives in `extension/manifest.json`.
-- Code, comments, docs and specs are in English. README and user-visible UI copy are in Italian (the product is Italian-first).
+- Everything in this repository is in English: code, comments, README, docs, specs, preview page and user-visible copy.
 - Never write the API key into repo files; tests read `~/.local/share/opencode/auth.json` at runtime only and never log it.
 - The store publication is tracked as pending spec row 0004; do not submit anything to the Chrome Web Store without the user's explicit go-ahead.
 
