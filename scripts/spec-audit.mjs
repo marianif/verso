@@ -105,6 +105,36 @@ const specsReadme = join(specsDir, "README.md");
 if (!existsSync(specsReadme)) {
   fail("specs/README.md", "missing specs/README.md");
 }
+// Auto queue is opt-in per repository: only repos whose specs/README.md
+// declares a "## Auto queue" section get the extra rules and the blocked status.
+const autoQueue = existsSync(specsReadme) && /^##\s+Auto queue\s*$/im.test(read(specsReadme));
+const parseRunLine = (line) => {
+  const m = line.match(/^- (\d{4}-\d{2}-\d{2}) · (agent|human) · (done|partial|blocked|failed)(?: · (.+))?$/);
+  return m ? { date: m[1], by: m[2], outcome: m[3], details: m[4] || "" } : null;
+};
+const parseOpenQuestions = (content) => {
+  const m = content.match(/^##\s+Open questions\s*$/im);
+  if (!m) return { found: false, items: [] };
+  const rest = content.slice(m.index + m[0].length);
+  const end = rest.search(/^##\s+/m);
+  const body = end === -1 ? rest : rest.slice(0, end);
+  const items = [];
+  for (const raw of body.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line.startsWith("- ")) continue;
+    const tagged = line.match(/^- \[(blocking|non-blocking)\]\s+\S/);
+    items.push({ raw: line, tag: tagged ? tagged[1] : null });
+  }
+  return { found: true, items };
+};
+const hasFencedCommands = (content) => {
+  const m = content.match(/^##\s+Verification\s*$/im);
+  if (!m) return false;
+  const rest = content.slice(m.index + m[0].length);
+  const end = rest.search(/^##\s+/m);
+  const body = end === -1 ? rest : rest.slice(0, end);
+  return /\`\`\`[ \t]*(bash|sh|shell|zsh)[ \t]*\r?\n[\s\S]*?\S[\s\S]*?\`\`\`/i.test(body);
+};
 
 const indexRows = new Map();
 const pendingNames = new Set();
@@ -131,7 +161,7 @@ if (existsSync(specsReadme)) {
       const id = (cell.match(/\b(\d{4})\b/) || [])[1];
       const status = (row[statusCol] || "").trim().toLowerCase();
       const link = cell.match(/\[[^\]]*\]\(([^)]+)\)/);
-      const valid = ["pending", "draft", "approved", "doing", "verified", "dropped"];
+      const valid = ["pending", "draft", "approved", "doing", "verified", "dropped", ...(autoQueue ? ["blocked"] : [])];
       if (!id) {
         if (status === "pending" && !link) {
           const name = cell.replace(/^`|`$/g, "").trim();
@@ -209,6 +239,8 @@ const specFiles = existsSync(specsDir)
   : [];
 const specById = new Map();
 const activeSpecs = [];
+const doingSpecs = [];
+const approvedSpecs = [];
 
 for (const name of specFiles) {
   const abs = join(specsDir, name);
@@ -230,11 +262,16 @@ for (const name of specFiles) {
   const status = field(/^Status:\s*(.+)$/im).toLowerCase();
   const covers = field(/^Covers:\s*(.+)$/im);
   const nextStep = field(/^Next step:\s*(.+)$/im);
-  const validStatuses = ["draft", "approved", "doing", "verified", "dropped"];
+  const validStatuses = ["draft", "approved", "doing", "verified", "dropped", ...(autoQueue ? ["blocked"] : [])];
   if (!status) {
     fail(label, "missing Status header");
   } else if (!validStatuses.includes(status)) {
     fail(label, `invalid Status "${status}"`);
+  }
+  const executor = (field(/^Executor:\s*(.+)$/im) || "human").toLowerCase();
+  const kind = field(/^Kind:\s*(.+)$/im).toLowerCase();
+  if (autoQueue && !["human", "agent", "mixed"].includes(executor)) {
+    fail(label, `invalid Executor "${executor}" (human|agent|mixed)`);
   }
   if (!covers) {
     fail(label, "missing Covers header");
@@ -274,6 +311,55 @@ for (const name of specFiles) {
     warn(label, "verified/dropped spec still has unchecked tasks");
   }
   if (status === "approved" || status === "doing") activeSpecs.push(label);
+  if (autoQueue) {
+    if (status === "approved") approvedSpecs.push({ label, executor });
+    if (status === "doing") doingSpecs.push({ label, executor });
+
+    const openQuestions = parseOpenQuestions(content);
+    if (openQuestions.found) {
+      for (const item of openQuestions.items) {
+        if (!item.tag) warn(label, `open question is not tagged [blocking] or [non-blocking]: "${item.raw.slice(2, 60)}"`);
+      }
+    }
+    if (executor === "agent") {
+      if (!["feature", "fix"].includes(kind)) {
+        fail(label, 'Executor: agent requires "Kind: feature | fix"');
+      }
+      const runs = [];
+      const runsHeading = content.match(/^##\s+Runs\s*$/im);
+      if (runsHeading) {
+        const rest = content.slice(runsHeading.index + runsHeading[0].length);
+        const end = rest.search(/^##\s+/m);
+        const body = end === -1 ? rest : rest.slice(0, end);
+        for (const raw of body.split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line || line.startsWith("<!--")) continue;
+          if (!line.startsWith("- ")) continue;
+          const run = parseRunLine(line);
+          if (!run) fail(label, `malformed Runs line: "${line.slice(0, 80)}"`);
+          else runs.push(run);
+        }
+      }
+      if (["doing", "blocked", "verified"].includes(status) && !runs.length) {
+        fail(label, `Executor: agent with Status ${status} needs at least one Runs entry`);
+      }
+      if (status === "verified" && runs.length && runs[runs.length - 1].outcome !== "done") {
+        fail(label, "agent-verified spec must end with a done Runs entry");
+      }
+      if (status === "blocked" && runs.length && runs[runs.length - 1].outcome !== "blocked") {
+        fail(label, "blocked agent spec must end with a blocked Runs entry");
+      }
+      if (status === "approved") {
+        const blocking = openQuestions.items.filter((item) => item.tag === "blocking");
+        if (blocking.length) {
+          fail(label, "approved agent spec still has an open [blocking] question");
+        }
+        if (!hasFencedCommands(content)) {
+          fail(label, "approved agent spec needs a fenced bash/sh block under Verification");
+        }
+      }
+    }
+  }
 
   specById.set(id, { id, name, abs, label, status, content });
 
@@ -295,7 +381,18 @@ for (const name of specFiles) {
   }
 }
 
-if (activeSpecs.length > 1) {
+if (autoQueue) {
+  if (doingSpecs.length > 1) {
+    fail("specs/README.md", `more than one doing spec: ${doingSpecs.map((s) => s.label).join(", ")}`);
+  }
+  const humanApproved = approvedSpecs.filter((s) => s.executor !== "agent");
+  if (humanApproved.length > 1) {
+    fail("specs/README.md", `more than one approved spec without Executor: agent: ${humanApproved.map((s) => s.label).join(", ")}`);
+  }
+  if (humanApproved.length && (approvedSpecs.length > 1 || doingSpecs.length)) {
+    fail("specs/README.md", `non-agent approved spec cannot coexist with other active specs: ${humanApproved.map((s) => s.label).join(", ")}`);
+  }
+} else if (activeSpecs.length > 1) {
   fail("specs/README.md", `more than one active spec (approved/doing): ${activeSpecs.join(", ")}`);
 }
 
