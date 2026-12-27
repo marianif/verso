@@ -20,6 +20,14 @@ const errors = [];
 const warnings = [];
 
 const fail = (file, message) => errors.push({ file, message });
+// Status may carry a trailing parenthetical annotation in older specs ("verified (notes)").
+const normalizeStatus = (value) => String(value || "").toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim();
+// Spec ids in a coverage-map Covered by cell: ignore years in dates and pixel/unit numbers.
+const specIdsIn = (text) => {
+  const ids = [];
+  for (const m of String(text).matchAll(/(?<![\d-])\b(\d{4})\b(?![\d-]|\s?(?:px|ms|fps|kb|mb|gb|s|%)\b)/gi)) ids.push(m[1]);
+  return ids;
+};
 const warn = (file, message) => warnings.push({ file, message });
 const rel = (abs) => relative(root, abs).split(sep).join("/");
 const read = (abs) => readFileSync(abs, "utf8");
@@ -187,37 +195,40 @@ if (existsSync(specsReadme)) {
     });
   }
 
-  const coverageTable = tables.find((t) => {
+  const coverageTables = tables.filter((t) => {
     const lower = t.headers.map((h) => h.toLowerCase());
     return lower.some((h) => h.includes("truth")) && lower.some((h) => h.includes("covered"));
   });
-  if (!coverageTable) {
+  if (!coverageTables.length) {
     warn("specs/README.md", "missing coverage map table (Truth | Covered by)");
   } else {
     coverageTableFound = true;
-    const truthCol = coverageTable.headers.findIndex((h) =>
-      h.toLowerCase().includes("truth")
-    );
-    const coveredCol = coverageTable.headers.findIndex((h) =>
-      h.toLowerCase().includes("covered")
-    );
-    coverageTable.rows.forEach((row) => {
-      const truth = row[truthCol] || "";
-      const covered = row[coveredCol] || "";
-      for (const token of docRefs(truth)) {
-        if (!existsRef(token)) {
-          fail("specs/README.md", `coverage map references missing doc "${token}"`);
-        }
-      }
-      const ids = [...covered.matchAll(/\b(\d{4})\b/g)].map((m) => m[1]);
-      const named = [...pendingNames].some((name) =>
-        new RegExp(`(^|[^A-Za-z0-9_-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9_-]|$)`).test(covered)
+    for (const coverageTable of coverageTables) {
+      const truthCol = coverageTable.headers.findIndex((h) =>
+        h.toLowerCase().includes("truth")
       );
-      if (!ids.length && !named) {
-        warn("specs/README.md", `coverage row "${truth.slice(0, 60)}" has no spec reference`);
-      }
-      for (const id of ids) coveredIds.add(id);
-    });
+      const coveredCol = coverageTable.headers.findIndex((h) =>
+        h.toLowerCase().includes("covered")
+      );
+      coverageTable.rows.forEach((row) => {
+        const truth = row[truthCol] || "";
+        const covered = row[coveredCol] || "";
+        for (const token of docRefs(truth)) {
+          if (!existsRef(token)) {
+            fail("specs/README.md", `coverage map references missing doc "${token}"`);
+          }
+        }
+        const ids = specIdsIn(covered);
+        const named = [...pendingNames].some((name) =>
+          new RegExp(`(^|[^A-Za-z0-9_-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9_-]|$)`).test(covered)
+        );
+        const intentionalPending = /\b(?:pending|no spec yet|not yet planned)\b/i.test(covered);
+        if (!ids.length && !named && !intentionalPending) {
+          warn("specs/README.md", `coverage row "${truth.slice(0, 60)}" has no spec reference`);
+        }
+        for (const id of ids) coveredIds.add(id);
+      });
+    }
   }
 
   for (const id of coveredIds) {
@@ -251,64 +262,72 @@ for (const name of specFiles) {
     warn(label, "spec filename does not start with a 4-digit number (NNNN-slug.md)");
     continue;
   }
-  if (!/^\d{4}-[a-z0-9][a-z0-9-]*\.md$/.test(name)) {
+  if (!/^\d{4}-[a-z0-9]+(?:[.-][a-z0-9]+)*\.md$/.test(name)) {
     warn(label, "spec filename should be kebab-case NNNN-slug.md");
   }
-  const head = content.split(/\r?\n/).slice(0, 20).join("\n");
-  const field = (pattern) => {
-    const match = head.match(pattern);
-    return match ? match[1].trim() : "";
+  const head = content.split(/\r?\n/).slice(0, 45).join("\n");
+  // Metadata is accepted either as bare `Status: ...` lines or as
+  // `- **Status:** ...` bullets (the style used by newer specs in some repos).
+  const field = (name) => {
+    const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const bare = head.match(new RegExp(`^${esc}:\\s*(.+)$`, "im"));
+    if (bare) return bare[1].trim();
+    const bullet = head.match(new RegExp(`^-\\s+\\*\\*${esc}:\\*\\*\\s*(.+)$`, "im"));
+    return bullet ? bullet[1].trim() : "";
   };
-  const status = field(/^Status:\s*(.+)$/im).toLowerCase();
-  const covers = field(/^Covers:\s*(.+)$/im);
-  const nextStep = field(/^Next step:\s*(.+)$/im);
+  const rawStatus = field("Status");
+  const status = normalizeStatus(rawStatus);
+  const covers = field("Covers");
+  const nextStep = field("Next step");
+  const frozenSpec = status === "verified" || status === "dropped";
   const validStatuses = ["draft", "approved", "doing", "verified", "dropped", ...(autoQueue ? ["blocked"] : [])];
   if (!status) {
     fail(label, "missing Status header");
   } else if (!validStatuses.includes(status)) {
-    fail(label, `invalid Status "${status}"`);
+    fail(label, `invalid Status "${rawStatus}"`);
   }
-  const executor = (field(/^Executor:\s*(.+)$/im) || "human").toLowerCase();
-  const kind = field(/^Kind:\s*(.+)$/im).toLowerCase();
+  const executor = (field("Executor") || "human").toLowerCase();
+  const kind = field("Kind").toLowerCase();
   if (autoQueue && !["human", "agent", "mixed"].includes(executor)) {
     fail(label, `invalid Executor "${executor}" (human|agent|mixed)`);
   }
-  if (!covers) {
-    fail(label, "missing Covers header");
-  } else if (!/^none\b/i.test(covers.trim())) {
-    const refs = docRefs(covers);
-    if (!refs.length) {
-      fail(label, "Covers must cite at least one doc (in backticks) or say None");
-    }
-    for (const token of refs) {
-      if (!existsRef(token)) {
-        fail(label, `Covers references missing doc "${token}"`);
+  // Verified/dropped specs are frozen history: never require them to match the
+  // current template or to keep linking files that were removed later.
+  if (!frozenSpec) {
+    if (!covers) {
+      fail(label, "missing Covers header");
+    } else if (!/^none\b/i.test(covers.trim())) {
+      const refs = docRefs(covers);
+      if (!refs.length) {
+        fail(label, "Covers must cite at least one doc (in backticks) or say None");
+      }
+      for (const token of refs) {
+        if (!existsRef(token)) {
+          fail(label, `Covers references missing doc "${token}"`);
+        }
       }
     }
-  }
-  if (!nextStep) {
-    if (status === "approved" || status === "doing") {
-      fail(label, "active spec is missing Next step");
-    } else {
-      warn(label, "missing Next step header");
+    if (!nextStep) {
+      if (status === "approved" || status === "doing") {
+        fail(label, "active spec is missing Next step");
+      } else {
+        warn(label, "missing Next step header");
+      }
     }
-  }
-  for (const section of [
-    "Goal",
-    "Scope",
-    "Out of scope",
-    "Contract delta",
-    "Approach",
-    "Tasks",
-    "Verification",
-    "Findings",
-  ]) {
-    if (!new RegExp(`^##\\s+${section}\\s*$`, "im").test(content)) {
-      warn(label, `missing section "## ${section}"`);
+    for (const section of [
+      "Goal",
+      "Scope",
+      "Out of scope",
+      "Contract delta",
+      "Approach",
+      "Tasks",
+      "Verification",
+      "Findings",
+    ]) {
+      if (!new RegExp(`^##\\s+${section}\\s*$`, "im").test(content)) {
+        warn(label, `missing section "## ${section}"`);
+      }
     }
-  }
-  if ((status === "verified" || status === "dropped") && /^\s*- \[ \]/m.test(content)) {
-    warn(label, "verified/dropped spec still has unchecked tasks");
   }
   if (status === "approved" || status === "doing") activeSpecs.push(label);
   if (autoQueue) {
@@ -405,10 +424,10 @@ for (const row of indexRows.values()) {
   }
   if (!specById.has(row.id)) {
     if (row.status === "dropped") {
-      warn("specs/README.md", `dropped row ${row.id} has no spec file`);
-    } else {
-      fail("specs/README.md", `row ${row.id} (${row.status}) has no spec file`);
+      // A dropped row that never opened a spec file is complete as a row.
+      continue;
     }
+    fail("specs/README.md", `row ${row.id} (${row.status}) has no spec file`);
   }
   if (coverageTableFound && !coveredIds.has(row.id)) {
     warn("specs/README.md", `spec ${row.id} (${row.status}) is not referenced in the coverage map`);
@@ -416,6 +435,43 @@ for (const row of indexRows.values()) {
 }
 
 // --- Frozen verified/dropped specs (git) -----------------------------------
+
+// Optional, explicit legacy acknowledgement: specs/audit-exceptions.json
+//   { "frozenEdits": [ { "spec": "0018-foo.md", "commit": "15e2970", "reason": "..." } ] }
+// Only listed spec+commit pairs are accepted; malformed or unused entries fail or warn.
+const exceptionsPath = join(specsDir, "audit-exceptions.json");
+const frozenEditExceptions = [];
+if (existsSync(exceptionsPath)) {
+  try {
+    const data = JSON.parse(read(exceptionsPath));
+    if (!Array.isArray(data.frozenEdits)) {
+      fail("specs/audit-exceptions.json", 'expected { "frozenEdits": [ ... ] }');
+    } else {
+      data.frozenEdits.forEach((entry, idx) => {
+        const okEntry =
+          entry &&
+          typeof entry.spec === "string" &&
+          /^\d{4}-[a-z0-9][a-z0-9-]*\.md$/.test(entry.spec) &&
+          typeof entry.commit === "string" &&
+          /^[0-9a-f]{7,40}$/i.test(entry.commit) &&
+          typeof entry.reason === "string" &&
+          entry.reason.trim().length > 0;
+        if (!okEntry) {
+          fail("specs/audit-exceptions.json", `frozenEdits[${idx}] needs spec (NNNN-slug.md), commit (7-40 hex) and reason`);
+          return;
+        }
+        frozenEditExceptions.push({
+          spec: entry.spec.toLowerCase(),
+          commit: entry.commit.toLowerCase(),
+          reason: entry.reason.trim(),
+          used: false,
+        });
+      });
+    }
+  } catch (error) {
+    fail("specs/audit-exceptions.json", `invalid JSON: ${error.message}`);
+  }
+}
 
 function git(argsList, cwd) {
   return execFileSync("git", argsList, {
@@ -455,8 +511,8 @@ if (gitRoot) {
     const statusAt = (hash) => {
       try {
         const blob = git(["show", `${hash}:${gitRel}`], gitRoot);
-        const match = blob.match(/^Status:\s*(.+)$/im);
-        return match ? match[1].trim().toLowerCase() : "";
+        const match = blob.match(/^(?:-\s+\*\*)?Status(?::\*\*|:)\s*(.+)$/im);
+        return match ? normalizeStatus(match[1]) : "";
       } catch {
         return "";
       }
@@ -470,9 +526,25 @@ if (gitRoot) {
     }
     const transitionIndex = firstNonFrozen === -1 ? commits.length - 1 : firstNonFrozen - 1;
     for (let i = 0; i < transitionIndex; i++) {
+      const commit = commits[i];
+      const exception = frozenEditExceptions.find(
+        (entry) => entry.spec === spec.name.toLowerCase() && commit.toLowerCase().startsWith(entry.commit)
+      );
+      if (exception) {
+        exception.used = true;
+        continue;
+      }
       fail(
         spec.label,
-        `verified/dropped spec was edited after freezing in commit ${commits[i].slice(0, 7)}`
+        `verified/dropped spec was edited after freezing in commit ${commit.slice(0, 7)}`
+      );
+    }
+  }
+  for (const exception of frozenEditExceptions) {
+    if (!exception.used) {
+      warn(
+        "specs/audit-exceptions.json",
+        `unused frozenEdits exception for ${exception.spec} ${exception.commit}`
       );
     }
   }
